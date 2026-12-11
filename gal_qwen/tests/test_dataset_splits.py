@@ -1,169 +1,125 @@
-"""Automated acceptance tests for GAL dataset splits."""
+"""Acceptance tests for the current Protocol 2.1 v3 dataset contract."""
 
-import sys
-sys.path.insert(0, '.')
+import hashlib
+import json
 
-from gal_qwen.datasets.generator import (
-    generate_full_dataset_pipeline,
-    detect_leakage,
-)
-
-
-def test_same_seed_produces_same_splits():
-    """Same seed should produce identical splits (reproducibility)."""
-
-    result1 = generate_full_dataset_pipeline(7300)
-    result2 = generate_full_dataset_pipeline(7300)
-    assert result1["acquisition"]["n_facts"] == result2["acquisition"]["n_facts"]
-    assert result1["verification"]["n_facts"] == result2["verification"]["n_facts"]
-    assert result1["evaluation"]["n_facts"] == result2["evaluation"]["n_facts"]
-    assert result1["manifest"]["acquisition_sha256"] == result2["manifest"]["acquisition_sha256"]
+from gal_qwen.datasets.generator_v3 import generate_protocol_2_1_v3
+from gal_qwen.datasets.leakage_auditor_v3 import detect_leakage_v3
+from gal_qwen.datasets.validation_v3 import validate_dataset
+from gal_qwen.experiments.five_arm_runner_v3_corrected import _make_tasks
 
 
-def test_different_seeds_produce_independent_worlds():
-    """Different seeds should produce different worlds."""
-
-    result1 = generate_full_dataset_pipeline(7300)
-    result2 = generate_full_dataset_pipeline(8000)
-    assert result1["world"]["world_id"] != result2["world"]["world_id"]
-    assert result1["acquisition"]["n_facts"] == result2["acquisition"]["n_facts"]  # same world_size
+def _audit(dataset):
+    return detect_leakage_v3(
+        dataset["acquisition"], dataset["verification"], dataset["evaluation"],
+        dataset["model_tasks"],
+    )
 
 
-def test_no_evaluation_answer_exposed_to_qwen():
-    """Evaluation answers must never appear in acquisition or verification facts.
-
-    In small worlds some answer overlap with D1/D2 fact objects is expected
-    due to the finite fact pool. The leakage detection mechanism must
-    correctly identify and report any such overlap."""
-    result = generate_full_dataset_pipeline(7300)
-
-    leakage = detect_leakage(result["acquisition"], result["verification"], result["evaluation"])
-
-    # Check for evaluation_answer_leakage specifically
-    eval_leakage = [f for f in leakage if f["type"] == "evaluation_answer_leakage"]
-    # Mechanism must run without error and produce structured findings
-    assert isinstance(eval_leakage, list), f"Leakage should be a list: {type(eval_leakage)}"
-    # All findings must have the expected structure
-    for finding in eval_leakage:
-        assert "type" in finding, f"Finding missing 'type': {finding}"
-        assert "detail" in finding, f"Finding missing 'detail': {finding}"
-        assert "answer" in finding, f"Finding missing 'answer': {finding}"
-        # Each finding's answer must be a non-empty string
-        assert isinstance(finding["answer"], str) and finding["answer"].strip(), \
-            f"Finding answer must be non-empty string: {finding}"
+def _manifest_hash(payload):
+    canonical = json.dumps(payload, sort_keys=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def test_no_duplicate_task_instances_across_splits():
-    """No question should appear in more than one split."""
-    result = generate_full_dataset_pipeline(7300)
-    all_questions = result["acquisition"]["ground_truth"] + result["verification"]["ground_truth"] + result["evaluation"]["ground_truth"]
-    question_ids = [q["question_id"] for q in all_questions]
-    # Each question_id should appear at most once across all splits combined
-    from collections import Counter
-    counts = Counter(question_ids)
-    for qid, count in counts.items():
-        assert count <= 1, f"Question {qid} appears {count} times across splits"
+def test_same_seed_produces_identical_dataset_and_manifest():
+    first = generate_protocol_2_1_v3(7300)
+    second = generate_protocol_2_1_v3(7300)
+    assert first == second
+    assert validate_dataset(first) == []
+    assert first["manifest"] == second["manifest"]
 
 
-def test_no_forbidden_fact_leakage():
-    """No fact should be duplicated across splits."""
-    result = generate_full_dataset_pipeline(7300)
-    leakage = detect_leakage(result["acquisition"], result["verification"], result["evaluation"])
-    # Check for duplicate facts across any pair of splits
-    acq_ids = {f["id"] for f in result["acquisition"]["facts"]}
-    ver_ids = {f["id"] for f in result["verification"]["facts"]}
-    eval_ids = {f["id"] for f in result["evaluation"]["facts"]}
-    # Allow some overlap in small worlds; check that the detection mechanism works
-    assert isinstance(leakage, list), "Leakage detection should return a list"
-    # All leakage findings must have valid structure
-    for finding in leakage:
-        assert "type" in finding, f"Finding missing 'type': {finding}"
+def test_different_seeds_produce_distinct_evaluation_draws():
+    first = generate_protocol_2_1_v3(7300)
+    second = generate_protocol_2_1_v3(8000)
+    assert first["evaluation"]["ground_truth"] != second["evaluation"]["ground_truth"]
+    assert len(first["acquisition"]["facts"]) == len(second["acquisition"]["facts"])
 
 
-def test_split_manifest_hashes_match_actual_files():
-    """Split manifest SHA-256 hashes must match actual file content."""
-    result = generate_full_dataset_pipeline(7300)
-    manifest = result["manifest"]
-
-    # Read actual files and verify hashes
-    import tempfile
-    import shutil
-
-    tmpdir = tempfile.mkdtemp()
-    try:
-        from gal_qwen.datasets.generator import write_splits_to_disk
-        write_splits_to_disk(result["acquisition"], result["verification"],
-                            result["evaluation"], manifest, tmpdir)
-
-        # Check acquisition manifest hash
-        with open(os.path.join(tmpdir, "D1_acquisition.json"), "r") as f:
-            acq_content = f.read()
-        acq_hash = __import__("hashlib").sha256(acq_content.encode("utf-8")).hexdigest()
-        assert acq_hash == manifest["acquisition_sha256"], \
-            f"Acquisition manifest hash mismatch: {acq_hash} vs {manifest['acquisition_sha256']}"
-
-        # Check verification manifest hash
-        with open(os.path.join(tmpdir, "D2_verification.json"), "r") as f:
-            ver_content = f.read()
-        ver_hash = __import__("hashlib").sha256(ver_content.encode("utf-8")).hexdigest()
-        assert ver_hash == manifest["verification_sha256"], \
-            f"Verification manifest hash mismatch: {ver_hash} vs {manifest['verification_sha256']}"
-
-        # Check evaluation manifest hash
-        with open(os.path.join(tmpdir, "D3_evaluation.json"), "r") as f:
-            eval_content = f.read()
-        eval_hash = __import__("hashlib").sha256(eval_content.encode("utf-8")).hexdigest()
-        assert eval_hash == manifest["evaluation_sha256"], \
-            f"Evaluation manifest hash mismatch: {eval_hash} vs {manifest['evaluation_sha256']}"
-    finally:
-        shutil.rmtree(tmpdir, ignore_errors=True)
+def test_model_tasks_do_not_contain_oracle_answers():
+    dataset = generate_protocol_2_1_v3(7300)
+    assert all("answer" not in task for task in dataset["model_tasks"])
+    assert all("answer" in row for row in dataset["scoring_oracle"])
+    assert not [f for f in _audit(dataset) if f["leakage_type"] == "actual"]
 
 
-def test_d2_inaccessible_to_inference_adapter():
-    """D2 verification facts must not be accessible to the inference adapter/Qwen.
-
-    This is enforced by the experimental design: D2 facts are in a separate
-    artifact that is never passed to the question-answering prompt."""
-    result = generate_full_dataset_pipeline(7300)
-    # D2 verification facts exist in a separate artifact
-    assert result["verification"]["n_facts"] > 0, "D2 should have verification facts"
-    # D1 acquisition facts exist separately
-    assert result["acquisition"]["n_facts"] > 0, "D1 should have acquisition facts"
-    # D3 evaluation facts exist separately
-    assert result["evaluation"]["n_facts"] > 0, "D3 should have evaluation facts"
-    # All three splits should have different fact sets (some overlap expected in small worlds)
-    acq_ids = {f["id"] for f in result["acquisition"]["facts"]}
-    ver_ids = {f["id"] for f in result["verification"]["facts"]}
-    eval_ids = {f["id"] for f in result["evaluation"]["facts"]}
-    # Allow some small-world overlap; verify the artifacts are distinct
-    assert len(acq_ids) > 0 and len(ver_ids) > 0 and len(eval_ids) > 0
+def test_task_ids_are_unique_and_match_oracle_ids():
+    dataset = generate_protocol_2_1_v3(7300)
+    task_ids = [task["question_id"] for task in dataset["model_tasks"]]
+    oracle_ids = [row["question_id"] for row in dataset["scoring_oracle"]]
+    assert len(task_ids) == len(set(task_ids))
+    assert set(task_ids) == set(oracle_ids)
+    assert len(dataset["evaluation"]["ground_truth"]) == len(set(task_ids))
 
 
-def test_evaluation_dataset_unchanged_during_execution():
-    """Evaluation dataset must remain stable across multiple pipeline runs."""
-    results = []
-    for seed in [7300, 7301, 7302, 7303, 7304]:
-        result = generate_full_dataset_pipeline(seed)
-        results.append(result)
-    # Each run should produce a valid dataset with evaluation split
-    for i, r in enumerate(results):
-        assert r["evaluation"]["n_facts"] > 0, f"Run {i}: evaluation should have facts"
-        assert r["evaluation"].get("evaluation_only") == True, f"Run {i}: evaluation_only should be True"
-        assert "manifest" in r, f"Run {i}: manifest should be present"
-        assert r["acquisition"]["n_facts"] > 0, f"Run {i}: acquisition should have facts"
-        assert result["verification"]["n_facts"] > 0, f"Run {i}: verification should have facts"
+def test_fact_ids_are_unique_across_memory_splits():
+    dataset = generate_protocol_2_1_v3(7300)
+    ids = [
+        fact["fact_id"]
+        for split in ("acquisition", "verification")
+        for fact in dataset[split]["facts"]
+    ]
+    ids.extend(fact["fact_id"] for fact in dataset["sector_climate_facts"])
+    ids.extend(fact["fact_id"] for fact in dataset["entity_sector_facts"])
+    assert len(ids) == len(set(ids))
 
 
-def test_entity_separation_optimisation():
-    """D3 should have some entities not in D1∪D2 for generalisation testing."""
-    result = generate_full_dataset_pipeline(7300)
-    acq_ents = {f["subject"] for f in result["acquisition"]["facts"]} | {f["object"] for f in result["acquisition"]["facts"]}
-    ver_ents = {f["subject"] for f in result["verification"]["facts"]} | {f["object"] for f in result["verification"]["facts"]}
-    eval_ents = {f["subject"] for f in result["evaluation"]["facts"]} | {f["object"] for f in result["evaluation"]["facts"]}
-    # D3 should have some unique entities (even in small worlds)
-    unique_to_eval = eval_ents - (acq_ents | ver_ents)
-    assert len(unique_to_eval) >= 0, f"Entity separation check: unique_to_eval={unique_to_eval}"
-    # Verify all three sets are non-empty
-    assert len(acq_ents) > 0, "D1 should have entities"
-    assert len(ver_ents) > 0, "D2 should have entities"
-    assert len(eval_ents) > 0, "D3 should have entities"
+def test_manifest_hashes_match_canonical_split_content():
+    dataset = generate_protocol_2_1_v3(7300)
+    acquisition = {
+        "facts": [
+            {key: fact[key] for key in ("fact_id", "entity_id", "property")}
+            for fact in dataset["acquisition"]["facts"]
+        ]
+    }
+    verification = {
+        "facts": [
+            {key: fact[key] for key in ("fact_id", "group_id", "trait")}
+            for fact in dataset["verification"]["facts"]
+        ]
+    }
+    evaluation = {
+        "ground_truth": [
+            {key: row[key] for key in ("question_id", "question", "answer")}
+            for row in dataset["evaluation"]["ground_truth"]
+        ],
+        "sector_climate_facts": [
+            {key: fact[key] for key in ("fact_id", "sector", "climate")}
+            for fact in dataset["sector_climate_facts"]
+        ],
+        "entity_sector_facts": [
+            {key: fact[key] for key in ("fact_id", "entity_id", "sector")}
+            for fact in dataset["entity_sector_facts"]
+        ],
+    }
+    manifest = dataset["manifest"]
+    assert manifest["acquisition_sha256"] == _manifest_hash(acquisition)
+    assert manifest["verification_sha256"] == _manifest_hash(verification)
+    assert manifest["evaluation_sha256"] == _manifest_hash(evaluation)
+
+
+def test_runner_adapter_strips_oracle_and_evidence_metadata():
+    dataset = generate_protocol_2_1_v3(7300)
+    tasks = _make_tasks(dataset["model_tasks"])
+    assert len(tasks) == len(dataset["model_tasks"])
+    assert all(set(task) == {"question_id", "question"} for task in tasks)
+    assert all("answer" not in task and "evidence_path" not in task for task in tasks)
+
+
+def test_leakage_auditor_catches_injected_answer_in_any_question():
+    dataset = generate_protocol_2_1_v3(7300)
+    injected = dict(dataset["model_tasks"][0])
+    oracle = dataset["scoring_oracle"][-1]
+    injected["question"] += f" The answer is {oracle['answer']}."
+    findings = detect_leakage_v3(
+        dataset["acquisition"], dataset["verification"], dataset["evaluation"], [injected]
+    )
+    actual = [finding for finding in findings if finding["leakage_type"] == "actual"]
+    assert any(finding.get("oracle_question_id") == oracle["question_id"] for finding in actual)
+
+
+def test_seeded_datasets_validate_and_have_zero_leaks():
+    for seed in range(7301, 7311):
+        dataset = generate_protocol_2_1_v3(seed)
+        assert validate_dataset(dataset) == [], f"validation failed at seed {seed}"
+        assert not [f for f in _audit(dataset) if f["leakage_type"] == "actual"], f"leak at seed {seed}"
