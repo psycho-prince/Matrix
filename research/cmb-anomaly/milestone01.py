@@ -41,7 +41,7 @@ def corr_from_cl(c_ell, mu):
 def s12(c_ell, n_mu=1601):
     mu = np.linspace(-1.0, 0.5, n_mu)
     ctheta = corr_from_cl(c_ell, mu)
-    return float(np.trapz(ctheta**2, mu)), mu, ctheta
+    return float(np.trapezoid(ctheta**2, mu)), mu, ctheta
 
 sky = hp.synfast(cl, nside=NSIDE, lmax=LMAX, new=True, verbose=False)
 cl_obs = hp.anafast(sky, lmax=LMAX)
