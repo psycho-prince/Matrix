@@ -13,7 +13,12 @@
           "NSIDE": 512,
           "ORDERING": "NESTED",
           "FREQ": "V band"
-        }
+        },
+        "history": [],
+        "comment": [
+          "This file contains WMAP nine-year coadded Intensity (I) Res 9 skymap",
+          "for the frequency band indicated by the FREQ keyword."
+        ]
       },
       {
         "index": 1,
@@ -26,7 +31,23 @@
           "NSIDE": 512,
           "ORDERING": "NESTED",
           "TUNIT1": "mK"
-        }
+        },
+        "columns": [
+          {
+            "name": "TEMPERATURE",
+            "format": "E",
+            "unit": "mK",
+            "dim": null
+          },
+          {
+            "name": "N_OBS",
+            "format": "E",
+            "unit": "counts",
+            "dim": null
+          }
+        ],
+        "history": [],
+        "comment": []
       }
     ]
   },
@@ -42,7 +63,11 @@
         "header": {
           "NSIDE": 1024,
           "ORDERING": "NESTED"
-        }
+        },
+        "history": [],
+        "comment": [
+          "High resolution extended data analysis mask"
+        ]
       },
       {
         "index": 1,
@@ -55,7 +80,23 @@
           "NSIDE": 1024,
           "ORDERING": "NESTED",
           "TUNIT1": "mK"
-        }
+        },
+        "columns": [
+          {
+            "name": "TEMPERATURE",
+            "format": "E",
+            "unit": "mK",
+            "dim": null
+          },
+          {
+            "name": "N_OBS",
+            "format": "E",
+            "unit": "counts",
+            "dim": null
+          }
+        ],
+        "history": [],
+        "comment": []
       }
     ]
   },
