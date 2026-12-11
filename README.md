@@ -42,6 +42,7 @@ These are empirical questions. Memory, lineage, and adaptation are not evidence 
 | **GAL simulations** | Agent populations, environmental change, retention, inheritance, and spatial interaction | [`gal/`](gal/), [`gal2/`](gal2/), [`experiments/`](experiments/) |
 | **GAL × Qwen** | Generational memory and inheritance strategies evaluated with language-model tasks | [`gal_qwen/`](gal_qwen/) |
 | **Leakage-resistant evaluation** | Separate model-facing questions from evaluator-only answers; validate datasets and audit prompts before inference | [`gal_qwen/datasets/`](gal_qwen/datasets/) |
+| **AEI foundation** | Provider-independent records for knowledge, evidence, capability, lineage, and auditable state transitions; the foundation itself makes no model calls | [`aei_foundation/`](aei_foundation/), [`aei_foundation/docs/`](aei_foundation/docs/) |
 | **Research manuscripts** | Methods, hypotheses, results, limitations, and reproduction scripts | [`manuscripts/`](manuscripts/) |
 | **Analysis and audits** | Statistical checks, scientific-claim review, and experiment analysis | [`analysis/`](analysis/), [`docs/`](docs/) |
 | **Interactive simulator** | Browser-based exploration of selected GAL dynamics | [Live dashboard](https://psycho-prince.github.io/Matrix/) · [`web_dashboard/`](web_dashboard/) |
@@ -50,7 +51,9 @@ These are empirical questions. Memory, lineage, and adaptation are not evidence 
 
 The GAL × Qwen work compares distinct memory conditions, including no persistence, static retrieval, naive copying, verified inheritance, and adaptive inheritance. The experiment is designed to ask whether the *way* knowledge is carried forward changes performance—not merely whether a model can answer a question after seeing its answer.
 
-The current Protocol 2.1 v3 pipeline keeps model tasks separate from the scoring oracle, uses deterministic datasets, validates structural requirements, audits for answer leakage, and stops before inference if a hard gate fails. The five-arm runner records per-task outcomes and infrastructure failures. These safeguards improve the experiment's auditability; they do not by themselves establish that GAL outperforms a baseline.
+The repository contains several stages of this work. The Protocol 2.1 v3 pipeline keeps model tasks separate from the scoring oracle, validates deterministic datasets, audits for answer leakage, and stops before inference if a hard gate fails. The corrected Protocol 2.2 track adds explicit budget and reporting machinery in [`gal_qwen/experiments/v4_corrected/`](gal_qwen/experiments/v4_corrected/). The GAL 2.3 track has a documented preflight and prior-art review; its proposed 60-seed confirmatory run was marked **NO-GO as designed** in [`research/GAL_23_GO_NO_GO_DECISION.md`](research/GAL_23_GO_NO_GO_DECISION.md). These safeguards and reports support scrutiny; they do not by themselves establish that GAL outperforms a baseline.
+
+The separate AEI foundation package turns part of the long-range vision into software contracts: claims need evidence, capability claims need evaluation records, and lineage changes are auditable. It is a deterministic bookkeeping and validation layer, not an autonomous agent, and it does not establish emergent intelligence.
 
 ## Try it
 
@@ -62,7 +65,7 @@ cd Matrix
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install numpy scipy matplotlib pytest ollama
+python -m pip install numpy scipy matplotlib pytest ollama tokenizers
 ```
 
 The repository includes CPU-based simulations and tests. The language-model experiments additionally require [Ollama](https://ollama.com/) running locally and a model compatible with the selected runner. The default smoke test requests `qwen3:4b`; the corrected Protocol 2.1 v3 runner requests `qwen3:4b-gal`. Change the model in the command or runner to match the model you have installed.
@@ -153,6 +156,9 @@ The project is strongest when it makes its limits visible. The repository includ
 ## Research library
 
 - [`docs/philosophical-foundations.md`](docs/philosophical-foundations.md) — long-range questions and the distinction between empirical findings and philosophical hypotheses.
+- [`aei_foundation/docs/KNOWLEDGE_LIFECYCLE.md`](aei_foundation/docs/KNOWLEDGE_LIFECYCLE.md) — evidence-aware claim states and knowledge transitions.
+- [`aei_foundation/docs/CAPABILITY_LIFECYCLE.md`](aei_foundation/docs/CAPABILITY_LIFECYCLE.md) — standards for proposing, demonstrating, reproducing, and invalidating capability claims.
+- [`aei_foundation/docs/GENERATION_MODEL.md`](aei_foundation/docs/GENERATION_MODEL.md) — generation snapshots, inheritance, and lineage integrity.
 - [`manuscripts/journal_consolidated/`](manuscripts/journal_consolidated/) — consolidated manuscript materials.
 - [`manuscripts/paper1/`](manuscripts/paper1/) — capacity and inheritance dynamics.
 - [`manuscripts/paper2/`](manuscripts/paper2/) — lossy transmission and retention.

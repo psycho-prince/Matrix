@@ -1,0 +1,144 @@
+{
+  "analysis_source_sha256": "034c1a582bc77cabe20af5cf19df9d3f542e844ef11c1468c06fd74e7adc554d",
+  "analysis_version": "2.2-prereg-paired-permutation-v1",
+  "budget_policy_version": "2.2-equal-ceiling-v1",
+  "environment": {
+    "machine": "x86_64",
+    "ollama_version": "0.30.10",
+    "packages": {
+      "numpy": "2.5.5",
+      "ollama": "0.6.3",
+      "pandas": null,
+      "pytest": "9.2.0",
+      "scipy": "1.18.1",
+      "tokenizers": "0.23.3"
+    },
+    "platform": "Linux-6.19.14+kali-amd64-x86_64-with-glibc2.42",
+    "processor": "",
+    "python_executable": "/home/kali/Desktop/Matrix/.venv/bin/python",
+    "python_version": "3.13.12 (main, Feb  4 2026, 15:06:39) [GCC 15.2.0]",
+    "python_version_info": [
+      3,
+      13,
+      12
+    ],
+    "release": "6.19.14+kali-amd64",
+    "system": "Linux"
+  },
+  "generated_utc": "2026-11-19T06:12:30.697228+00:00",
+  "generation_settings": {
+    "answer_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "type": "object"
+    },
+    "model": "qwen3:4b-gal",
+    "num_predict": 128,
+    "options": {
+      "num_predict": 128,
+      "repeat_penalty": 1.0,
+      "seed": 42,
+      "temperature": 0.0,
+      "top_p": 1.0
+    },
+    "repeat_penalty": 1.0,
+    "seed": 42,
+    "structured_output": true,
+    "temperature": 0.0,
+    "think": false,
+    "top_p": 1.0
+  },
+  "git": {
+    "branch": "research/gal-protocol-2.1-audit",
+    "head_commit": "0a8ee4a7514ec8f6a3aa01931f938373c7e42d34",
+    "head_subject": "Prepare GAL protocol 2.1 for independent scientific audit",
+    "status_short": [
+      "M gal_qwen/experiments/five_arm_runner.py",
+      " M run_experiment.py",
+      "?? .hermes/",
+      "?? Modelfile.gal",
+      "?? gal_protocol_source.zip",
+      "?? gal_qwen/datasets/generator.py.fixed.bak",
+      "?? gal_qwen/datasets/generator_v2.py",
+      "?? gal_qwen/datasets/generator_v3.py",
+      "?? gal_qwen/datasets/leakage_auditor.py",
+      "?? gal_qwen/datasets/leakage_auditor_v3.py",
+      "?? gal_qwen/datasets/validation_v3.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3.py.pre_syntax_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_extract_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_model_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_token_limit_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_part1.py",
+      "?? gal_qwen/experiments/v4/",
+      "?? gal_qwen/experiments/v4_corrected/",
+      "?? random",
+      "?? run_experiment_v4_corrected.py"
+    ],
+    "working_tree_dirty": true
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "e68eeb1136a1ad91b23c657c01ca7e983cf4c15e374ef37e485d2131b0d329a9",
+    "family": "qwen3",
+    "modified_at": "2026-11-11T05:49:11.573596196-05:00",
+    "name": "qwen3:4b-gal",
+    "parameter_size": "4.0B",
+    "parameters_raw": "num_predict                    128\nrepeat_penalty                 1\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.6\ntop_k                          20\ntop_p                          0.95\nnum_ctx                        2048",
+    "parent_model": "qwen3:4b",
+    "quantization_level": "Q4_K_M",
+    "requested_name": "qwen3:4b-gal",
+    "size_bytes": 2497293964
+  },
+  "notes": [
+    "This lock records the configuration the pilot MUST run under.",
+    "Any deviation during execution must be recorded as a deviation and reported; it invalidates the affected evaluations.",
+    "The working tree is intentionally dirty: it contains the uncommitted corrected implementation and all pre-existing uncommitted work. No commit was made and no history was rewritten."
+  ],
+  "protocol_version": "2.2-corrected",
+  "retry_policy": {
+    "delay_seconds": 5.0,
+    "max_retries": 2
+  },
+  "source_sha256": {
+    "gal_qwen/experiments/v4_corrected/__init__.py": "27416aa9e564ef691bea8297a1b282187988f6103f4a343d93ec30426f6b1f65",
+    "gal_qwen/experiments/v4_corrected/analysis.py": "034c1a582bc77cabe20af5cf19df9d3f542e844ef11c1468c06fd74e7adc554d",
+    "gal_qwen/experiments/v4_corrected/arms.py": "6bf1d37759453f4dc2db5dcdcfbdae055c200cbb9bf0a654ce705c6c7d1fe8ec",
+    "gal_qwen/experiments/v4_corrected/assets/qwen3_tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "gal_qwen/experiments/v4_corrected/assets/qwen3_tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "gal_qwen/experiments/v4_corrected/budget.py": "185755cb92eed7a37f568dd52aaf597c2815eaccc5d61ee2953e40344c24e640",
+    "gal_qwen/experiments/v4_corrected/budget_arms.py": "bd6948620668a49230ae4065fbf55294b4733433c93dc1ef5ca42d19c6d81ea0",
+    "gal_qwen/experiments/v4_corrected/dataset.py": "723e731e00d9c856d96bef90628af4e67810d4b8c9d9934c207b934d2d62136c",
+    "gal_qwen/experiments/v4_corrected/leakage.py": "f7e650d2460bb594e3b75676003812139018d2611735634afcccc4aaad3f3eff",
+    "gal_qwen/experiments/v4_corrected/memory.py": "5e3f34a36f43c07904f713204237df1876aade5d29e73f20dbdbcdaac5170e04",
+    "gal_qwen/experiments/v4_corrected/metrics.py": "e5fecf19d0970e3a0adb3fb9d3a357e1e1e6246849783f5efc91771d0e684532",
+    "gal_qwen/experiments/v4_corrected/persistence.py": "466b8de2a2848d1a07256fcf213416ae85e0075d07fa9706d322ab1cf852976f",
+    "gal_qwen/experiments/v4_corrected/pilot.py": "1140e36275a0b8215fd4d89af0700d082415d1f6c04cfc44ecc869d7c2f68c19",
+    "gal_qwen/experiments/v4_corrected/runner.py": "cf43678adbc5470c2dfe7169f6106e46ee9e01fd3684e8e1f758160e51a0a855",
+    "gal_qwen/experiments/v4_corrected/tokenization.py": "499e210d7f242c744bce605fe893c73afa86fea43c89eb1bb5b61652ca736d5a",
+    "run_experiment_v4_corrected.py": "af102e16fd8d3baf50ab9e1b814d641df2c8e0dcf867979e16f9036d1288fea1"
+  },
+  "tokenizer": {
+    "available": true,
+    "error": null,
+    "exact": true,
+    "method": "exact",
+    "name": "Qwen3 (Qwen/Qwen3-4B tokenizer.json)",
+    "path": "/home/kali/Desktop/Matrix/gal_qwen/experiments/v4_corrected/assets/qwen3_tokenizer.json",
+    "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "sha256_matches_expected": true,
+    "vocab_size": 151669
+  }
+}

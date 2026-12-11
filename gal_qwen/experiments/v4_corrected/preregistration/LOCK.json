@@ -1,0 +1,147 @@
+{
+  "analysis_plan": {
+    "alpha": 0.05,
+    "confidence_interval": "95% percentile bootstrap, 10000 resamples, RNG seed 20261118",
+    "effect_sizes": [
+      "paired mean difference",
+      "Cliff's delta",
+      "Cohen's d_z"
+    ],
+    "experimental_unit": "seed (n=10)",
+    "multiplicity": "Holm-Bonferroni over 4 primary hypotheses",
+    "primary_hypotheses": [
+      "H1",
+      "H2",
+      "H3",
+      "H4"
+    ],
+    "primary_outcome": "exact_match_accuracy on valid, answerable tasks; denominator = responses with result_status 'scored'",
+    "primary_test": "exact paired sign-flip permutation test on per-seed differences; all 1024 assignments enumerated",
+    "supplementary_contrasts": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ]
+  },
+  "analysis_source_sha256": "034c1a582bc77cabe20af5cf19df9d3f542e844ef11c1468c06fd74e7adc554d",
+  "analysis_version": "2.2-prereg-paired-permutation-v1",
+  "approval_note": "Approved by the user in the TUI session on 2026-11-18 with the phrase 'approved do it', after presentation of the implementation audit (18/18), context-budget design, four hypotheses, primary/secondary outcomes, statistical analysis plan, seed list, frozen model configuration, 137-test suite result and the preregistration SHA-256. The user was shown the unresolved risks (compound H3 contrast, B/C not budget-matched to D/E, marker-semantics dependency, n=10 resolution, single model, synthetic world) and approved execution as preregistered.",
+  "approval_status": "APPROVED",
+  "approved_utc": "2026-11-19T06:41:07.222493+00:00",
+  "arms": [
+    "A_no_persistence",
+    "B_static_retrieval",
+    "C_naive_copying",
+    "D_gal_verified_inheritance",
+    "E_gal_adaptive_inheritance",
+    "Dplus_raw_successor_observations"
+  ],
+  "context_budget_policy_version": "2.2-equal-ceiling-v1",
+  "dataset_generation_version": "2.2-corrected",
+  "environment_lock_path": "gal_qwen/experiments/v4_corrected/preregistration/ENVIRONMENT_LOCK.json",
+  "environment_lock_sha256": "fd942c6f76b41935caee6f7d1db011cb31be909c3c46e685983a57a87b4a3716",
+  "excluded_seeds": {
+    "7300": "already observed in the smoke test; cannot be used confirmatorily"
+  },
+  "generation_settings": {
+    "model": "qwen3:4b-gal",
+    "num_predict": 128,
+    "repeat_penalty": 1.0,
+    "seed": 42,
+    "structured_output": true,
+    "temperature": 0.0,
+    "think": false,
+    "top_p": 1.0
+  },
+  "git": {
+    "branch": "research/gal-protocol-2.1-audit",
+    "head_commit": "0a8ee4a7514ec8f6a3aa01931f938373c7e42d34",
+    "head_subject": "Prepare GAL protocol 2.1 for independent scientific audit",
+    "status_short": [
+      "M gal_qwen/experiments/five_arm_runner.py",
+      " M run_experiment.py",
+      "?? .hermes/",
+      "?? Modelfile.gal",
+      "?? gal_protocol_source.zip",
+      "?? gal_qwen/datasets/generator.py.fixed.bak",
+      "?? gal_qwen/datasets/generator_v2.py",
+      "?? gal_qwen/datasets/generator_v3.py",
+      "?? gal_qwen/datasets/leakage_auditor.py",
+      "?? gal_qwen/datasets/leakage_auditor_v3.py",
+      "?? gal_qwen/datasets/validation_v3.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3.py.pre_syntax_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_extract_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_model_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_corrected.py.pre_token_limit_fix.bak",
+      "?? gal_qwen/experiments/five_arm_runner_v3_part1.py",
+      "?? gal_qwen/experiments/v4/",
+      "?? gal_qwen/experiments/v4_corrected/",
+      "?? random",
+      "?? run_experiment_v4_corrected.py"
+    ],
+    "working_tree_dirty": true
+  },
+  "lock_version": 1,
+  "locked_utc": "2026-11-19T06:31:46.540576+00:00",
+  "model_digest": "e68eeb1136a1ad91b23c657c01ca7e983cf4c15e374ef37e485d2131b0d329a9",
+  "model_id": "qwen3:4b-gal",
+  "model_quantization": "Q4_K_M",
+  "notes": [
+    "This lock is immutable. The preregistration it hashes must not be altered.",
+    "A material design change requires a new lock version and a documented amendment; the original is retained.",
+    "The working tree is intentionally dirty: it contains the uncommitted corrected implementation and all pre-existing uncommitted work. No commit was made; no history was rewritten."
+  ],
+  "planned_arms": 6,
+  "planned_evaluations": 300,
+  "planned_seeds": 10,
+  "planned_tasks_per_arm_per_seed": 5,
+  "preregistration_path": "gal_qwen/experiments/v4_corrected/preregistration/PREREGISTRATION_10_SEED_PILOT.md",
+  "preregistration_sha256": "a454a3d9de8a173622291ef2662b3d87b3df52239fbef73285a2887c19d5b397",
+  "primary_arms": [
+    "A_no_persistence",
+    "B_static_retrieval",
+    "C_naive_copying",
+    "D_gal_verified_inheritance",
+    "E_gal_adaptive_inheritance"
+  ],
+  "seed_list": [
+    7301,
+    7302,
+    7303,
+    7304,
+    7305,
+    7306,
+    7307,
+    7308,
+    7309,
+    7310
+  ],
+  "source_sha256": {
+    "gal_qwen/experiments/v4_corrected/__init__.py": "27416aa9e564ef691bea8297a1b282187988f6103f4a343d93ec30426f6b1f65",
+    "gal_qwen/experiments/v4_corrected/analysis.py": "034c1a582bc77cabe20af5cf19df9d3f542e844ef11c1468c06fd74e7adc554d",
+    "gal_qwen/experiments/v4_corrected/arms.py": "6bf1d37759453f4dc2db5dcdcfbdae055c200cbb9bf0a654ce705c6c7d1fe8ec",
+    "gal_qwen/experiments/v4_corrected/assets/qwen3_tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "gal_qwen/experiments/v4_corrected/assets/qwen3_tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "gal_qwen/experiments/v4_corrected/audit/CONTEXT_BUDGET_DESIGN.md": "a08cb282ab2aa9400ddf1174ab30fabbccb1c30002fe5956987a6099ca36cd7c",
+    "gal_qwen/experiments/v4_corrected/audit/IMPLEMENTATION_AUDIT.md": "6e67076e72e97368e09a04aa6f8ec6ffff4417b450a54e56d29965234acd849f",
+    "gal_qwen/experiments/v4_corrected/audit/audit_harness.py": "ecf08fb9cd1d8421f988800e7255ba793adc440fc3c1b18c89f6f5f5c6a7c432",
+    "gal_qwen/experiments/v4_corrected/budget.py": "185755cb92eed7a37f568dd52aaf597c2815eaccc5d61ee2953e40344c24e640",
+    "gal_qwen/experiments/v4_corrected/budget_arms.py": "bd6948620668a49230ae4065fbf55294b4733433c93dc1ef5ca42d19c6d81ea0",
+    "gal_qwen/experiments/v4_corrected/dataset.py": "723e731e00d9c856d96bef90628af4e67810d4b8c9d9934c207b934d2d62136c",
+    "gal_qwen/experiments/v4_corrected/leakage.py": "f7e650d2460bb594e3b75676003812139018d2611735634afcccc4aaad3f3eff",
+    "gal_qwen/experiments/v4_corrected/memory.py": "5e3f34a36f43c07904f713204237df1876aade5d29e73f20dbdbcdaac5170e04",
+    "gal_qwen/experiments/v4_corrected/metrics.py": "e5fecf19d0970e3a0adb3fb9d3a357e1e1e6246849783f5efc91771d0e684532",
+    "gal_qwen/experiments/v4_corrected/persistence.py": "466b8de2a2848d1a07256fcf213416ae85e0075d07fa9706d322ab1cf852976f",
+    "gal_qwen/experiments/v4_corrected/pilot.py": "1140e36275a0b8215fd4d89af0700d082415d1f6c04cfc44ecc869d7c2f68c19",
+    "gal_qwen/experiments/v4_corrected/pilot_runner.py": "90d9c31a253862b735aed7888dbfba4eda65505293f83cc117ef021d88ae4bd2",
+    "gal_qwen/experiments/v4_corrected/runner.py": "cf43678adbc5470c2dfe7169f6106e46ee9e01fd3684e8e1f758160e51a0a855",
+    "gal_qwen/experiments/v4_corrected/tokenization.py": "499e210d7f242c744bce605fe893c73afa86fea43c89eb1bb5b61652ca736d5a",
+    "run_experiment_v4_corrected.py": "af102e16fd8d3baf50ab9e1b814d641df2c8e0dcf867979e16f9036d1288fea1"
+  },
+  "supplementary_arms": [
+    "Dplus_raw_successor_observations"
+  ]
+}

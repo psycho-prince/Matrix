@@ -1,0 +1,335 @@
+{
+  "analysis_fingerprint": "a3cbd4f863ec45d5047fc4584bd0b705c35f673e55c54c14d701cf31a8b188a1",
+  "arms": [
+    "A_no_persistence",
+    "B_static_retrieval",
+    "C_naive_copying",
+    "D_gal_verified_inheritance",
+    "E_gal_adaptive_inheritance",
+    "F_verified_plus_raw_successor",
+    "G_verified_plus_matched_reconciled"
+  ],
+  "by_arm": {
+    "A_no_persistence": {
+      "latency_ms_mean": 11061.485714285714,
+      "memory_tokens_mean": 4.0,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "primary_accuracy_mean": 0.16666666666666666,
+      "primary_accuracy_sd": 0.0,
+      "stale_assertion_rate_mean": 0.0,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 0.0
+    },
+    "B_static_retrieval": {
+      "latency_ms_mean": 506168.2,
+      "memory_tokens_mean": 207.4,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.3333333333333333
+      ],
+      "primary_accuracy_mean": 0.4666666666666667,
+      "primary_accuracy_sd": 0.07453559924999299,
+      "stale_assertion_rate_mean": 1.0,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    },
+    "C_naive_copying": {
+      "latency_ms_mean": 8442079.685714286,
+      "memory_tokens_mean": 214.8,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.5,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "primary_accuracy_mean": 0.36666666666666664,
+      "primary_accuracy_sd": 0.07453559924999299,
+      "stale_assertion_rate_mean": 1.0,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    },
+    "D_gal_verified_inheritance": {
+      "latency_ms_mean": 15822.514285714286,
+      "memory_tokens_mean": 196.6,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "primary_accuracy_mean": 0.5,
+      "primary_accuracy_sd": 0.0,
+      "stale_assertion_rate_mean": 1.0,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    },
+    "E_gal_adaptive_inheritance": {
+      "latency_ms_mean": 13550.714285714286,
+      "memory_tokens_mean": 204.2,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        0.8333333333333334,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.8333333333333334
+      ],
+      "primary_accuracy_mean": 0.8333333333333334,
+      "primary_accuracy_sd": 0.0,
+      "stale_assertion_rate_mean": 0.0,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    },
+    "F_verified_plus_raw_successor": {
+      "latency_ms_mean": 16263.714285714286,
+      "memory_tokens_mean": 259.4,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        1.0,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.6666666666666666,
+        0.8333333333333334
+      ],
+      "primary_accuracy_mean": 0.8333333333333334,
+      "primary_accuracy_sd": 0.11785113019775793,
+      "stale_assertion_rate_mean": 0.4,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    },
+    "G_verified_plus_matched_reconciled": {
+      "latency_ms_mean": 10040.57142857143,
+      "memory_tokens_mean": 259.4,
+      "n_seeds": 5,
+      "per_seed_primary_accuracy": [
+        1.0,
+        0.8333333333333334,
+        1.0,
+        1.0,
+        0.6666666666666666
+      ],
+      "primary_accuracy_mean": 0.9,
+      "primary_accuracy_sd": 0.14907119849998599,
+      "stale_assertion_rate_mean": 0.4,
+      "status_counts": {
+        "scored": 35
+      },
+      "transfer_accuracy_mean": 1.0
+    }
+  },
+  "failure_accounting": {
+    "empty": 0,
+    "identity_holds": true,
+    "infrastructure": 0,
+    "intended_evaluations": 2940,
+    "status_counts": {
+      "scored": 245
+    },
+    "unparseable": 0,
+    "valid": 245
+  },
+  "fg_gap_max": 0.0,
+  "fg_gap_mean": 0.0,
+  "fg_realised_gaps": [
+    {
+      "f_memory_tokens": 269.0,
+      "g_memory_tokens": 269.0,
+      "gap": 0.0,
+      "seed": 7341
+    },
+    {
+      "f_memory_tokens": 268.0,
+      "g_memory_tokens": 268.0,
+      "gap": 0.0,
+      "seed": 7342
+    },
+    {
+      "f_memory_tokens": 254.0,
+      "g_memory_tokens": 254.0,
+      "gap": 0.0,
+      "seed": 7343
+    },
+    {
+      "f_memory_tokens": 253.0,
+      "g_memory_tokens": 253.0,
+      "gap": 0.0,
+      "seed": 7344
+    },
+    {
+      "f_memory_tokens": 253.0,
+      "g_memory_tokens": 253.0,
+      "gap": 0.0,
+      "seed": 7345
+    }
+  ],
+  "generated_utc": "2026-11-25T10:44:12.908672+00:00",
+  "intended_evaluations": 2940,
+  "ledger_sha256": "cdec0bea7dc288e5e306a42d0c8acd2ea818f9b5ee49f1699f887232c2cd0686",
+  "n_records": 245,
+  "n_seeds": 5,
+  "primary": {
+    "H1": {
+      "adjusted_p": 0.6060606060606061,
+      "alternative": "mean paired difference > 0",
+      "ci_high": 0.16666666666666669,
+      "ci_low": 0.06666666666666668,
+      "cliffs_delta": 0.0,
+      "cohens_dz": 1.788854381999832,
+      "contrast": [
+        "D_gal_verified_inheritance",
+        "C_naive_copying"
+      ],
+      "guard": {
+        "fired": false,
+        "reason": null
+      },
+      "mean_difference": 0.13333333333333336,
+      "metric": "primary_accuracy",
+      "n": 5,
+      "null": "mean paired difference <= 0",
+      "permutation_method": "exact_dp",
+      "raw_p": 0.15151515151515152,
+      "reason": null,
+      "statement": "Verified knowledge is more reliable than naive copied knowledge.",
+      "verdict": "Inconclusive"
+    },
+    "H2": {
+      "adjusted_p": 0.4545454545454546,
+      "alternative": "mean paired difference > 0",
+      "ci_high": 0.33333333333333337,
+      "ci_low": 0.33333333333333337,
+      "cliffs_delta": 0.0,
+      "cohens_dz": null,
+      "contrast": [
+        "E_gal_adaptive_inheritance",
+        "D_gal_verified_inheritance"
+      ],
+      "guard": {
+        "fired": false,
+        "reason": null
+      },
+      "mean_difference": 0.33333333333333337,
+      "metric": "primary_accuracy",
+      "n": 5,
+      "null": "mean paired difference <= 0",
+      "permutation_method": "exact_dp",
+      "raw_p": 0.09090909090909091,
+      "reason": null,
+      "statement": "Adaptive reconciliation improves performance over frozen verified memory.",
+      "verdict": "Inconclusive"
+    },
+    "H3": {
+      "adjusted_p": 1.0,
+      "alternative": "mean paired difference > 0",
+      "ci_high": 0.2333333333333333,
+      "ci_low": -0.06666666666666672,
+      "cliffs_delta": -0.1,
+      "cohens_dz": 0.35082320772281156,
+      "contrast": [
+        "G_verified_plus_matched_reconciled",
+        "F_verified_plus_raw_successor"
+      ],
+      "guard": {
+        "fired": false,
+        "reason": null
+      },
+      "mean_difference": 0.06666666666666665,
+      "metric": "primary_accuracy",
+      "n": 5,
+      "null": "mean paired difference <= 0",
+      "permutation_method": "exact_dp",
+      "raw_p": 0.7575757575757576,
+      "reason": null,
+      "statement": "Adaptive governance improves performance over raw successor observations when information quantity and exposure are controlled.",
+      "verdict": "Inconclusive"
+    },
+    "H4": {
+      "adjusted_p": 1.0,
+      "alternative": "mean paired difference < 0",
+      "ci_high": 0.6,
+      "ci_low": -0.6,
+      "cliffs_delta": -0.1,
+      "cohens_dz": 0.0,
+      "contrast": [
+        "G_verified_plus_matched_reconciled",
+        "F_verified_plus_raw_successor"
+      ],
+      "guard": {
+        "fired": false,
+        "primary_accuracy_delta": 0.06666666666666665,
+        "reason": null,
+        "stale_assertion_delta": 0.0
+      },
+      "mean_difference": 0.0,
+      "metric": "stale_assertion_rate",
+      "n": 5,
+      "null": "mean paired difference >= 0",
+      "permutation_method": "exact_dp",
+      "raw_p": 1.0,
+      "reason": null,
+      "statement": "Adaptive governance reduces stale-claim retention and false assertions after knowledge withdrawal.",
+      "verdict": "Inconclusive"
+    },
+    "H5": {
+      "adjusted_p": 1.0,
+      "alternative": "mean paired difference > 0",
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "cliffs_delta": 0.0,
+      "cohens_dz": null,
+      "contrast": [
+        "G_verified_plus_matched_reconciled",
+        "F_verified_plus_raw_successor"
+      ],
+      "guard": {
+        "fired": false,
+        "reason": null
+      },
+      "mean_difference": 0.0,
+      "metric": "transfer_accuracy",
+      "n": 5,
+      "null": "mean paired difference <= 0",
+      "permutation_method": "exact_dp",
+      "raw_p": 1.0,
+      "reason": null,
+      "statement": "Adaptive inheritance improves transfer to genuinely unseen tasks.",
+      "verdict": "Inconclusive"
+    }
+  },
+  "protocol_version": "2.3-mechanism-isolation",
+  "seeds": [
+    7341,
+    7342,
+    7343,
+    7344,
+    7345
+  ],
+  "stage": "GAL-2.3-confirmatory"
+}

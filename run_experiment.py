@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the five-arm experiment and produce diagnostic output."""
 
-import json, time
+import json, time, uuid
 from pathlib import Path
 from gal_qwen.datasets.generator import generate_full_dataset_pipeline
 from gal_qwen.experiments.five_arm_runner import run_five_arm_experiment
@@ -21,7 +21,7 @@ print("Experiment completed in %.1f s" % elapsed)
 # Save results
 output_dir = Path("gal_qwen/experiments/results")
 output_dir.mkdir(parents=True, exist_ok=True)
-results_path = output_dir / "seed_7300_results.json"
+results_path = output_dir / f"seed_7300_{uuid.uuid4().hex}.json"
 with open(results_path, "w") as f:
     json.dump(result, f, indent=2)
 print("Results written to %s" % results_path)

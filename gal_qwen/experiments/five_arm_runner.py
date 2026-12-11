@@ -8,7 +8,6 @@ from gal_qwen.datasets.generator import (
     generate_full_dataset_pipeline,
     detect_leakage,
     canonical_answer,
-    canonical_fact,
 )
 
 

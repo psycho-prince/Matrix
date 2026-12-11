@@ -1,0 +1,260 @@
+{
+  "amendments": [],
+  "analysis_fingerprint": "a3cbd4f863ec45d5047fc4584bd0b705c35f673e55c54c14d701cf31a8b188a1",
+  "analysis_plan": {
+    "alpha": 0.05,
+    "confidence_interval": "95% percentile bootstrap, 10,000 resamples, RNG seed 20261118",
+    "effect_sizes": [
+      "paired mean difference",
+      "Cliff's delta",
+      "Cohen's d_z"
+    ],
+    "experimental_unit": "seed",
+    "guards": {
+      "H4_degeneracy": "a reduction in stale assertions paired with a decrease in overall accuracy is a degenerate abstention strategy, not a win, and is reported as such",
+      "H5_difficulty": "if the transfer task type is solved by >90% or <10% of all arms, H5 is reported as 'Not testable with the current design'"
+    },
+    "hypothesis_specs": {
+      "H1": {
+        "alternative": "mean paired difference > 0",
+        "contrast": [
+          "D_gal_verified_inheritance",
+          "C_naive_copying"
+        ],
+        "direction": 1,
+        "metric": "primary_accuracy",
+        "null": "mean paired difference <= 0",
+        "statement": "Verified knowledge is more reliable than naive copied knowledge."
+      },
+      "H2": {
+        "alternative": "mean paired difference > 0",
+        "contrast": [
+          "E_gal_adaptive_inheritance",
+          "D_gal_verified_inheritance"
+        ],
+        "direction": 1,
+        "metric": "primary_accuracy",
+        "null": "mean paired difference <= 0",
+        "statement": "Adaptive reconciliation improves performance over frozen verified memory."
+      },
+      "H3": {
+        "alternative": "mean paired difference > 0",
+        "contrast": [
+          "G_verified_plus_matched_reconciled",
+          "F_verified_plus_raw_successor"
+        ],
+        "direction": 1,
+        "metric": "primary_accuracy",
+        "null": "mean paired difference <= 0",
+        "statement": "Adaptive governance improves performance over raw successor observations when information quantity and exposure are controlled."
+      },
+      "H4": {
+        "alternative": "mean paired difference < 0",
+        "contrast": [
+          "G_verified_plus_matched_reconciled",
+          "F_verified_plus_raw_successor"
+        ],
+        "direction": -1,
+        "metric": "stale_assertion_rate",
+        "null": "mean paired difference >= 0",
+        "statement": "Adaptive governance reduces stale-claim retention and false assertions after knowledge withdrawal."
+      },
+      "H5": {
+        "alternative": "mean paired difference > 0",
+        "contrast": [
+          "G_verified_plus_matched_reconciled",
+          "F_verified_plus_raw_successor"
+        ],
+        "direction": 1,
+        "metric": "transfer_accuracy",
+        "null": "mean paired difference <= 0",
+        "statement": "Adaptive inheritance improves transfer to genuinely unseen tasks."
+      }
+    },
+    "multiplicity": "Holm-Bonferroni over the five primary hypotheses",
+    "n_seeds": 60,
+    "outcome_definition": "exact-match accuracy on valid, answerable evaluation tasks; denominator is responses with result_status == 'scored'",
+    "permutation_method_per_hypothesis": {
+      "H1": "exact_dp",
+      "H2": "exact_dp",
+      "H3": "exact_dp",
+      "H4": "exact_dp",
+      "H5": "exact_dp"
+    },
+    "primary_hypotheses": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5"
+    ],
+    "primary_test": "exact paired sign-flip permutation, computed by dynamic programming over the subset-sum distribution",
+    "verdict_vocabulary": [
+      "Supported",
+      "Not supported",
+      "Inconclusive",
+      "Not testable with the current design"
+    ]
+  },
+  "approval_note": "Approval was recorded BEFORE the preregistration was hashed into this lock. The preregistration hash is verified unchanged after the lock is written.",
+  "approval_status": "APPROVED",
+  "approved_utc": "2026-11-21T17:20:57.640166+00:00",
+  "arms": [
+    "A_no_persistence",
+    "B_static_retrieval",
+    "C_naive_copying",
+    "D_gal_verified_inheritance",
+    "E_gal_adaptive_inheritance",
+    "F_verified_plus_raw_successor",
+    "G_verified_plus_matched_reconciled"
+  ],
+  "budget_policy_amendment": "A1-wdr-abstention-protocol-v1",
+  "budget_policy_version": "2.3-governance-matched-v1",
+  "created_utc": "2026-11-21T17:20:57.640166+00:00",
+  "fg_gap_tolerance_tokens": 5,
+  "gal22_modification_policy": "read-only dependency; GAL 2.3 never modifies a GAL 2.2 file",
+  "gal22_readonly_files": [
+    "gal_qwen/experiments/v4_corrected/memory.py",
+    "gal_qwen/experiments/v4_corrected/metrics.py",
+    "gal_qwen/experiments/v4_corrected/leakage.py",
+    "gal_qwen/experiments/v4_corrected/tokenization.py",
+    "gal_qwen/experiments/v4_corrected/persistence.py"
+  ],
+  "gal23_source_files": [
+    "gal_qwen/experiments/v4_corrected/gal23/__init__.py",
+    "gal_qwen/experiments/v4_corrected/gal23/dataset.py",
+    "gal_qwen/experiments/v4_corrected/gal23/arms.py",
+    "gal_qwen/experiments/v4_corrected/gal23/budget.py",
+    "gal_qwen/experiments/v4_corrected/gal23/analysis.py",
+    "gal_qwen/experiments/v4_corrected/gal23/runner.py",
+    "gal_qwen/experiments/v4_corrected/gal23/analysis_runner.py",
+    "gal_qwen/experiments/v4_corrected/gal23/tests/__init__.py",
+    "gal_qwen/experiments/v4_corrected/gal23/tests/test_gal23_validation.py"
+  ],
+  "git": {
+    "branch": "research/gal-protocol-2.1-audit",
+    "commit": "0a8ee4a7514ec8f6a3aa01931f938373c7e42d34",
+    "dirty": true,
+    "status_sha256": "ef85fb1e4bc83b9603bae6d4617f14503528b3e7c9549230d42715cb22cea5e3"
+  },
+  "lock_version": 1,
+  "n_arms": 7,
+  "n_tasks_per_arm_per_seed": 7,
+  "parent_lock_sha256": {
+    "CONFIRMATORY_LOCK.json": "a30e5ccaf3d34ec44fa4b2b150a1a726ed1f775ec2cecaa2c4c6c1317fb76945",
+    "ENVIRONMENT_LOCK.json": "fd942c6f76b41935caee6f7d1db011cb31be909c3c46e685983a57a87b4a3716",
+    "GAL_23_LOCK.json": "da9e172f50a6bdb4936d6d6c2e702c1452931af1e0dd979e6ee21e70ff224c7e",
+    "LOCK.json": "1d3c9a456694f2569c5ee45b653ff9b8183af3fd679cfc87591d4e108febf3ca"
+  },
+  "parent_stage": "GAL-2.2-corrected",
+  "planned_evaluations": 2940,
+  "preregistration_path": "gal_qwen/experiments/v4_corrected/preregistration/PROPOSED_GAL_23_PREREGISTRATION.md",
+  "preregistration_sha256": "7ef94e35d4550503a129f0411f298bcf376d7aa5bf4b8ae07ea4aaa565d1251b",
+  "protocol_version": "2.3-mechanism-isolation",
+  "quarantined_data": [],
+  "reissued": {
+    "amendment_path": "gal_qwen/experiments/v4_corrected/preregistration/AMENDMENT_A2_task_question_leakage.md",
+    "amendment_sha256": "23bb7e870a1a8f415d35fd3ecbe615cabab102bcd68d174f45778134c7d770e4",
+    "previous_lock_archived": "gal_qwen/experiments/v4_corrected/preregistration/superseded/GAL_23_LOCK_2026-11-21T162729.005651+0000.json",
+    "previous_lock_sha256": "da9e172f50a6bdb4936d6d6c2e702c1452931af1e0dd979e6ee21e70ff224c7e",
+    "quarantined_preflight": "gal_qwen/experiments/v4_corrected/gal23/results/quarantine/PREFLIGHT_ABORTED_task-leak_defect.jsonl",
+    "reason": "Amendment A2 -- the pre-flight exposed a task-question value leakage defect in the two new task types; the dataset module changed, so the lock was re-issued"
+  },
+  "retry_policy": {
+    "delay_seconds": 5.0,
+    "max_retries": 2,
+    "retryable_statuses": [
+      "infrastructure_failure",
+      "empty_response",
+      "unparseable_response"
+    ]
+  },
+  "seeds": [
+    7341,
+    7342,
+    7343,
+    7344,
+    7345,
+    7346,
+    7347,
+    7348,
+    7349,
+    7350,
+    7351,
+    7352,
+    7353,
+    7354,
+    7355,
+    7356,
+    7357,
+    7358,
+    7359,
+    7360,
+    7361,
+    7362,
+    7363,
+    7364,
+    7365,
+    7366,
+    7367,
+    7368,
+    7369,
+    7370,
+    7371,
+    7372,
+    7373,
+    7374,
+    7375,
+    7376,
+    7377,
+    7378,
+    7379,
+    7380,
+    7381,
+    7382,
+    7383,
+    7384,
+    7385,
+    7386,
+    7387,
+    7388,
+    7389,
+    7390,
+    7391,
+    7392,
+    7393,
+    7394,
+    7395,
+    7396,
+    7397,
+    7398,
+    7399,
+    7400
+  ],
+  "source_hashes": {
+    "gal_qwen/experiments/v4_corrected/gal23/__init__.py": "b38b8d208016993f5300e1601398265ced9f596829ca2417d1961d98b1ee8e88",
+    "gal_qwen/experiments/v4_corrected/gal23/analysis.py": "86da0ca6621a08fdbc3065933998e002da283e5944b7211d7bffbea4416ca46f",
+    "gal_qwen/experiments/v4_corrected/gal23/analysis_runner.py": "999b083d7a8b42635e3fecd3755b3f6931832f2fc9641443e7ce8a15e07c3a0d",
+    "gal_qwen/experiments/v4_corrected/gal23/arms.py": "9975c169942666301f6b9f9e30d7c80393402d4c07e64fe87e24eea30793c50e",
+    "gal_qwen/experiments/v4_corrected/gal23/budget.py": "b8fe27f7e63838b6235b55f854d9e6b807d855051774840c0336b6f169cbfb3c",
+    "gal_qwen/experiments/v4_corrected/gal23/dataset.py": "6285ff7e8061bb71f0f0137c915c8d08179ad585a388f19f04cf3fc55f760b12",
+    "gal_qwen/experiments/v4_corrected/gal23/runner.py": "eee807aa5d820ced52ef2870026841c45c8e5ab9e0b54114ce43ce081acd04ba",
+    "gal_qwen/experiments/v4_corrected/gal23/tests/__init__.py": "84cd0c06b49b707b0ed9a9c9c57758651fb27cdd4285124579ff594ee8452822",
+    "gal_qwen/experiments/v4_corrected/gal23/tests/test_gal23_validation.py": "7620ca09a1e5e8062286d37134cb8a9026e3daeac33e8f66ae4f9c5599266e6d",
+    "gal_qwen/experiments/v4_corrected/leakage.py": "f7e650d2460bb594e3b75676003812139018d2611735634afcccc4aaad3f3eff",
+    "gal_qwen/experiments/v4_corrected/memory.py": "5e3f34a36f43c07904f713204237df1876aade5d29e73f20dbdbcdaac5170e04",
+    "gal_qwen/experiments/v4_corrected/metrics.py": "e5fecf19d0970e3a0adb3fb9d3a357e1e1e6246849783f5efc91771d0e684532",
+    "gal_qwen/experiments/v4_corrected/persistence.py": "466b8de2a2848d1a07256fcf213416ae85e0075d07fa9706d322ab1cf852976f",
+    "gal_qwen/experiments/v4_corrected/tokenization.py": "499e210d7f242c744bce605fe893c73afa86fea43c89eb1bb5b61652ca736d5a"
+  },
+  "stage": "GAL-2.3-confirmatory",
+  "task_types": [
+    "direct_recall",
+    "group_inheritance",
+    "transfer_generalization",
+    "adaptation_probe",
+    "unanswerable",
+    "conflict_resolution",
+    "stale_assertion_probe"
+  ]
+}

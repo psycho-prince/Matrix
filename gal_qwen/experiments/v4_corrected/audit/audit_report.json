@@ -1,0 +1,153 @@
+{
+  "audit_seed": 7300,
+  "checks": [
+    {
+      "key": "A",
+      "question": "Five arms have genuinely different memory states.",
+      "status": "PASS",
+      "evidence": "5 distinct contexts across 5 arms; sizes={'A_no_persistence': 47, 'B_static_retrieval': 397, 'C_naive_copying': 399, 'D_gal_verified_inheritance': 476, 'E_gal_adaptive_inheritance': 572}",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "B",
+      "question": "Instruction blocks are byte-identical across arms.",
+      "status": "PASS",
+      "evidence": "instruction SHA-256 per arm: ['3878bd4059f0e5af33ba34357442337c7f02f16d3c7fc32e555745ff293aa37d'] -> single value",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "C",
+      "question": "Oracle answers never enter model-facing prompts, memory generation, verification, or adaptation.",
+      "status": "PASS",
+      "evidence": "oracle-structure leaks in prompts: 0; memory-module references to oracle material: []; value-level leaks (value in prompt but not in that arm's memory): 0; auditor actual-leak findings: 0",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "D",
+      "question": "Evaluation tasks are not used to generate inherited memory.",
+      "status": "PASS",
+      "evidence": "memory module source references tasks/model_tasks/evaluation/scoring_oracle: False",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "E",
+      "question": "D uses the frozen generation-0 verified snapshot.",
+      "status": "PASS",
+      "evidence": "rejected claims excluded from D: True; D renderer consumes the transition: False; revised NEW values leaking into D: 0; revised OLD values correctly still in D: 1; retained claims in D: 12",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "F",
+      "question": "E performs genuine generation-1 reconciliation.",
+      "status": "PASS",
+      "evidence": "revised=1 (new value present: True); invalidated=1 (WITHDRAWN marker: True); retained=10",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "G",
+      "question": "Rejected claims are available in the appropriate verification split for testing poisoning.",
+      "status": "PASS",
+      "evidence": "rejected claims: 2; all present in C context: True",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "H",
+      "question": "Fact IDs contain no answer-bearing information.",
+      "status": "PASS",
+      "evidence": "answer tokens scanned: 8; leaks: 0",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "I",
+      "question": "Dataset manifests and hashes are recalculated and verified.",
+      "status": "PASS",
+      "evidence": "manifest keys checked: 4 (of 5); mismatches: []",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "J",
+      "question": "Structured outputs are parsed and validated correctly.",
+      "status": "PASS",
+      "evidence": "2 valid payloads parsed correctly; 5 invalid payloads rejected (non-JSON, empty, array, missing key, non-string value)",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "K",
+      "question": "Empty, malformed, incorrect and infrastructure-failed responses are distinct.",
+      "status": "PASS",
+      "evidence": "distinct response statuses: ['empty_response', 'infrastructure_failure', 'scored', 'unparseable_response']",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "L",
+      "question": "Metric denominators are correct.",
+      "status": "PASS",
+      "evidence": "task accounting identity holds: True; accuracy denominator=1 (expected 1); accuracy=1.0",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "M",
+      "question": "Results are persisted immutably.",
+      "status": "PASS",
+      "evidence": "overwrite refused: True; original preserved: True",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "N",
+      "question": "Every seed is independently reproducible.",
+      "status": "PASS",
+      "evidence": "seed 7301 reproducible: True; seed 7301 != 7302: True",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "O",
+      "question": "The implementation actually uses the documented Qwen settings.",
+      "status": "PASS",
+      "evidence": "temperature=0.0 repeat_penalty=1.0 num_predict=128 top_p=1.0 seed=42 think=False structured_output=True; options wired via config.ollama_options(): True; schema wired: True",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "BUDGET",
+      "question": "Arms under comparison have a comparable model-facing information budget (policy 2.2-equal-ceiling-v1).",
+      "status": "PASS",
+      "evidence": "memory tokens per arm: {'A_no_persistence': 9, 'B_static_retrieval': 175, 'C_naive_copying': 189, 'D_gal_verified_inheritance': 152, 'E_gal_adaptive_inheritance': 154, 'Dplus_raw_successor_observations': 191}; D=152 E=154 gap=2 (matched: True); D+=191 (>= E: True); no-truncation verified across all 10 pilot seeds",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "TOKENIZER",
+      "question": "An exact deterministic tokenizer is available for budget accounting.",
+      "status": "PASS",
+      "evidence": "exact=True name=Qwen3 (Qwen/Qwen3-4B tokenizer.json) sha256_matches_expected=True vocab=151669",
+      "severity": "",
+      "correction": ""
+    },
+    {
+      "key": "SEEDS",
+      "question": "All 10 preregistered pilot seeds pass deterministic validation with zero actual leakage.",
+      "status": "PASS",
+      "evidence": "seeds validated: 10; failures: []",
+      "severity": "",
+      "correction": ""
+    }
+  ],
+  "n_checks": 18,
+  "n_pass": 18,
+  "n_fail": 0,
+  "n_unverified": 0
+}
