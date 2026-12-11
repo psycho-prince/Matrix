@@ -38,6 +38,14 @@ def fits_summary(path: Path) -> dict:
                     if key in header
                 },
             }
+            if isinstance(hdu, fits.BinTableHDU) and hdu.columns is not None:
+                item["columns"] = [
+                    {"name": column.name, "format": column.format, "unit": column.unit, "dim": column.dim}
+                    for column in hdu.columns
+                ]
+            # Preserve provenance clues, including any explicit DQ-processing notes.
+            item["history"] = [str(x) for x in header.get("HISTORY", [])]
+            item["comment"] = [str(x) for x in header.get("COMMENT", [])]
             result["hdus"].append(item)
         return result
 
