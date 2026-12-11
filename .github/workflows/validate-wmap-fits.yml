@@ -1,0 +1,51 @@
+name: Validate WMAP FITS metadata and mask
+
+on:
+  push:
+    branches:
+      - research/cmb-observational-evidence-01
+    paths:
+      - research/cmb-anomaly/validate_wmap_fits.py
+      - .github/workflows/validate-wmap-fits.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/cmb-observational-evidence-01
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FITS and HEALPix readers
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install astropy healpy numpy
+
+      - name: Verify committed data checksums
+        working-directory: data/cmb/wmap_dr5
+        run: sha256sum --check SHA256SUMS
+
+      - name: Inspect FITS headers and validate mask
+        run: python research/cmb-anomaly/validate_wmap_fits.py
+
+      - name: Commit validation report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/cmb/wmap_dr5/fits_mask_validation.json
+          if git diff --cached --quiet; then
+            echo 'No validation report changes.'
+            exit 0
+          fi
+          git commit -m 'Add WMAP FITS metadata and mask validation report'
+          git push origin HEAD:research/cmb-observational-evidence-01
