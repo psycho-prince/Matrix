@@ -1,0 +1,84 @@
+{
+  "scope": "FITS metadata and mask QA only; no CMB anomaly measurement",
+  "map": {
+    "file": "data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits",
+    "bytes": 25174080,
+    "sha256": "5bc7a0dbad816b9ed0e0454a80f944b648232d9608794caf90828e0372ea52d6",
+    "hdus": [
+      {
+        "index": 0,
+        "type": "PrimaryHDU",
+        "data_shape": null,
+        "header": {
+          "NSIDE": 512,
+          "ORDERING": "NESTED",
+          "FREQ": "V band"
+        }
+      },
+      {
+        "index": 1,
+        "type": "BinTableHDU",
+        "data_shape": [
+          3145728
+        ],
+        "header": {
+          "XTENSION": "BINTABLE",
+          "NSIDE": 512,
+          "ORDERING": "NESTED",
+          "TUNIT1": "mK"
+        }
+      }
+    ]
+  },
+  "mask": {
+    "file": "data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits",
+    "bytes": 100670400,
+    "sha256": "90c61ff9b0a9ef69b047f1f0d0ab3e218ebe6724d68fa2e2fbcdc00c4564a084",
+    "hdus": [
+      {
+        "index": 0,
+        "type": "PrimaryHDU",
+        "data_shape": null,
+        "header": {
+          "NSIDE": 1024,
+          "ORDERING": "NESTED"
+        }
+      },
+      {
+        "index": 1,
+        "type": "BinTableHDU",
+        "data_shape": [
+          12582912
+        ],
+        "header": {
+          "XTENSION": "BINTABLE",
+          "NSIDE": 1024,
+          "ORDERING": "NESTED",
+          "TUNIT1": "mK"
+        }
+      }
+    ]
+  },
+  "healpix": {
+    "map_nside": 512,
+    "map_npix": 3145728,
+    "map_valid_pixels": 3145728,
+    "map_valid_fraction": 1.0,
+    "mask_nside": 1024,
+    "mask_npix": 12582912,
+    "mask_unique_values_sample": [
+      0.0,
+      1.0
+    ],
+    "mask_unique_value_count": 2,
+    "mask_raw_keep_fraction_gt_0_5": 0.688084602355957,
+    "mask_degraded_nside": 128,
+    "mask_degraded_threshold": 0.8,
+    "mask_degraded_keep_fraction": 0.6722462972005209
+  },
+  "warnings": [
+    "Confirm map/mask coordinate frame and ordering from the FITS headers before analysis.",
+    "The script reports the paper-described mask downgrade and threshold; it does not compute S_1/2.",
+    "Map downgrade and residual monopole/dipole subtraction are intentionally deferred until the exact paper conventions are independently checked."
+  ]
+}
