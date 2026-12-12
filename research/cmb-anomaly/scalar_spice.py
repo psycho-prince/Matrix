@@ -140,6 +140,10 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
     mu, weights = leggauss(order)
     xi = scalar_mask_corrected_xi(map_cl, mask_cl, mu)
     cut_cl = xi_to_cl(xi, mu, weights, lmax)
+    # The statistic is defined from anisotropy multipoles only. Explicitly
+    # remove the fitted monopole and dipole from the reconstructed spectrum,
+    # matching the ell=2..lmax range used by the NaMaster comparison.
+    cut_cl[:min(2, len(cut_cl))] = 0.0
     # S_1/2 must use the declared output multipole range, not the
     # higher-l internal mask-correction range. Reconstruct xi from the
     # projected output C_ell before integrating.
