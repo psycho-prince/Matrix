@@ -1,6 +1,13 @@
 name: Prepare WMAP V-band cut-sky analysis (provisional)
 
 on:
+  push:
+    branches:
+      - research/cmb-scalar-spice-adapter-01
+    paths:
+      - .github/workflows/run-wmap-preparation.yml
+      - research/cmb-anomaly/scalar_spice.py
+      - data/cmb/wmap_dr5/**
   workflow_dispatch:
 
 permissions:
