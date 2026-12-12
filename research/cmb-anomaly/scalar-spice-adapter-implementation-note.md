@@ -88,3 +88,27 @@ Next required action: obtain the official v03-08-03 archive from the maintainers
 - Only after those checks, compute the observed WMAP S1/2 and compare with the preselected Table 1 target.
 
 No WMAP observed S1/2 or significance result is claimed in this note.
+
+
+## 8. Provisional WMAP run and NaMaster cross-check (2026-12-12)
+
+The manual/branch CI preprocessing workflow completed successfully:
+- Workflow: https://github.com/psycho-prince/Matrix/actions/runs/48956263377
+- Artifact: `wmap-v-kq75-provisional` (retained until 2027-03-12)
+- Input FITS checksums passed before analysis.
+- Retained sky fraction: 0.6722462972.
+- Residual monopole fit: 17.0464788 microkelvin.
+- Residual Galactic Cartesian dipole fit: [2.9382008, -2.9714396, 3.1462083] microkelvin.
+- Experimental scalar mask-corrected result: (S_{1/2}=1170.4273\,\mu K^4).
+- NaMaster spin-0 MASTER unit-width-bandpower result: (S_{1/2}=1294.3087\,\mu K^4).
+- Relative difference between the two implementations: +10.5843% (NaMaster relative to scalar adapter).
+
+**Interpretation:** this is a meaningful disagreement between two estimators, not a validation pass. The estimators use different treatments of cut-sky mode coupling and the NaMaster result is reconstructed from deconvolved bandpowers. Their difference must be understood before either number is accepted as a reproduction of the published cut-sky statistic.
+
+The scalar result is 8.68% below the preselected uncorrected Copi et al. Table 1 benchmark (1281.8 microkelvin^4). The NaMaster result is about 0.98% above that benchmark. Do not select the closer result. The published target is not a tuning parameter.
+
+No p-value is calculated. The current output is provisional and does not yet meet the official PolSpice equivalence gate.
+
+## 9. Outstanding blocker: official PolSpice controlled-map comparison
+
+The official v03-08-03 source download from both IAP endpoints has timed out from GitHub Actions in previous attempts. No official binary was built. A controlled synthetic-map comparison against official PolSpice therefore remains unperformed. This is the sole major requested comparison still blocked by external source availability; do not claim it has been completed.
