@@ -29,8 +29,10 @@ jobs:
       - name: Install numerical dependencies
         run: |
           python -m pip install --upgrade pip
-          sudo apt-get update\n          sudo apt-get install -y libfftw3-dev libgsl-dev\n          python -m pip install numpy scipy healpy pymaster
-      - name: Run scalar estimator unit tests only
+          sudo apt-get update
+          sudo apt-get install -y libfftw3-dev libgsl-dev
+          python -m pip install numpy scipy healpy pymaster
+      - name: Run scalar estimator tests
         run: |
           mkdir -p research
           touch research/__init__.py
