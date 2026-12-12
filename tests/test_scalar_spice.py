@@ -50,6 +50,12 @@ class ScalarSpiceMathTests(unittest.TestCase):
         self.assertGreaterEqual(result["s12_uK4"], 0.0)
         self.assertAlmostEqual(result["f_sky"], float(mask.mean()))
         self.assertEqual(result["internal_lmax"], lmax)
+        output_cl = np.asarray(result["cut_sky_cl"])
+        expected_s12 = s12_from_xi_function(
+            lambda mu: cl_to_xi(output_cl, mu), order=128
+        )
+        self.assertAlmostEqual(result["s12_uK4"], expected_s12, places=10)
+        self.assertIn("s12_internal_lmax_diagnostic_uK4", result)
 
     def test_namaster_spin0_crosscheck_on_controlled_map(self):
         try:
