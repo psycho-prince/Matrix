@@ -29,11 +29,9 @@ jobs:
         run: |
           set -euo pipefail
           curl -Ls https://micro.mamba.pm/install.sh | bash
-          "$HOME/.local/bin/micromamba" shell init -s bash -p "$HOME/micromamba"
-          source "$HOME/.bashrc"
-          micromamba create -y -n cmb-build -c conda-forge healpix cfitsio
-          micromamba run -n cmb-build bash -lc 'echo "HEALPIX package files:"; find "$CONDA_PREFIX" -maxdepth 3 \( -iname "*healpix*" -o -name "healpix.mod" \) | head -80'
-          echo "$HOME/micromamba/envs/cmb-build" > "$RUNNER_TEMP/healpix_prefix.txt"
+          "$HOME/.local/bin/micromamba" create -y -p "$RUNNER_TEMP/cmb-env" -c conda-forge healpix cfitsio
+          "$HOME/.local/bin/micromamba" run -p "$RUNNER_TEMP/cmb-env" bash -lc 'echo "HEALPIX package files:"; find "$CONDA_PREFIX" -maxdepth 3 \( -iname "*healpix*" -o -name "healpix.mod" \) | head -80'
+          echo "$RUNNER_TEMP/cmb-env" > "$RUNNER_TEMP/healpix_prefix.txt"
 
       - name: Download pinned upstream PolSpice release
         run: |
@@ -51,9 +49,7 @@ jobs:
         shell: bash -l {0}
         run: |
           set -euo pipefail
-          source "$HOME/.bashrc"
-          micromamba activate cmb-build
-          HPX="$CONDA_PREFIX"
+          HPX="$RUNNER_TEMP/cmb-env"
           SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 2 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           if [ -z "$SRC" ]; then
             echo "No CMakeLists.txt found in official source archive; inspect upstream INSTALL and stop rather than guessing a Makefile."
