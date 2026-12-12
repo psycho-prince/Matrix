@@ -1,39 +1,90 @@
 # Scalar-temperature PolSpice-style adapter — implementation note
 
-**Status:** experimental scalar implementation and mathematical unit tests added; not yet validated against official PolSpice or an observed WMAP result.
+**Status:** WMAP preprocessing convention documented and implemented; scalar adapter extended; controlled mathematical tests and NaMaster cross-check path added. Official PolSpice binary comparison remains blocked by upstream source-host timeouts.
 
-## Motivation
+## 1. WMAP map downgrade convention — resolved
 
-NASA LAMBDA's `nasa-lambda/cmb_analysis` repository describes its `powerspectrum/pyspice.py` module as a Python port of PolSpice. Its public `spice()` wrapper documents filename input as three HEALPix maps (I, Q, U), so the WMAP scalar temperature map cannot be passed through that wrapper unchanged.
+Copi et al. (2015), Section 2, state that their high-resolution temperature maps are degraded to HEALPix Nside=128 by **averaging over pixels using HEALPix `ud_grade`**. They use the same HEALPix downgrade function for the masks, then set degraded mask pixels below 0.8 to zero and all others to one.
 
-The source's scalar temperature path can be isolated conceptually: compute the masked-map angular spectrum, compute the mask angular spectrum, transform both to real-space correlation functions, divide the map correlation by the mask correlation where defined, and integrate the corrected correlation.
+Implementation in `scalar_spice.py`:
+- Read the WMAP Res 9 map and KQ75y9 mask using healpy with `nest=False`, converting source NESTED ordering to working RING ordering.
+- Temperature: Nside 512 to 128 with `hp.ud_grade(..., power=0)`.
+- Mask: Nside 1024 to 128 with `hp.ud_grade(..., power=0)`, then binary threshold `>= 0.8`.
+- The mask sky fraction is recorded in output metadata and should be checked against the paper's approximate 0.67.
 
-## Added implementation
+The paper's stated map downgrade is pixel averaging; no extra smoothing step is specified in this passage. Do not add smoothing without separate source evidence.
 
-- `research/cmb-anomaly/scalar_spice.py`
-- Implements scalar (C_\ell \leftrightarrow \xi(\mu)) transforms.
-- Implements scalar mask-correlation correction.
-- Implements direct (S_{1/2}=\int_{-1}^{1/2}\xi_{cut}(\mu)^2d\mu).
-- Uses HEALPix `anafast` with `iter=0` explicitly recorded.
-- Rejects non-binary masks and mismatched/non-finite arrays.
-- Observed-map CLI is deliberately disabled until two open gates are resolved.
+Sources:
+- Copi et al. (2015), https://doi.org/10.1093/mnras/stv1143
+- NASA LAMBDA WMAP DR5 map description: https://lambda.gsfc.nasa.gov/product/wmap/dr5/skymap_info.html
 
-## Tests
+## 2. Coordinate frame and residual monopole/dipole — implemented
 
-- Full-sky unit mask leaves the correlation unchanged.
-- Scalar (\xi\leftrightarrow C_\ell) round trip for a finite low-order spectrum.
-- Constant-correlation (S_{1/2}) integral is analytically correct.
+NASA LAMBDA documents WMAP DR5 maps as Galactic-coordinate, NESTED HEALPix maps. The script reads into RING ordering but does not rotate the sky coordinates; the Galactic frame is retained.
 
-## Important scientific limitations
+After downgrade and mask thresholding:
+- Convert temperature from thermodynamic mK to microkelvin.
+- Set excluded pixels to HEALPix `UNSEEN`.
+- Fit and subtract the residual monopole and dipole on retained pixels with `healpy.remove_dipole(..., fitval=True)`.
+- Record the fitted monopole and Galactic Cartesian dipole vector in the result metadata.
+- Set excluded pixels to zero only after fitting, for harmonic analysis.
 
-This is a scalar adaptation inspired by the NASA port's correlation/mask-correction structure. It is **not** the official Fortran PolSpice executable and no numerical equivalence to that executable has been demonstrated. It is not yet a validated reproduction of Copi et al. (2015).
+This is the residual cut-sky monopole/dipole subtraction described by Copi et al. It is separate from the CMB kinematic dipole removed during WMAP map production.
 
-Before enabling the WMAP run, resolve:
+## 3. DQ status — resolved for the selected raw band-map product
 
-1. **Map downgrade:** establish the exact map degradation convention used for the published WMAP V-band comparison. The current code does not choose one.
-2. **DQ lineage:** establish whether `wmap_band_imap_r9_9yr_V_v5.fits` corresponds to the DQ-corrected or uncorrected table row.
-3. **Monopole/dipole:** implement and record residual monopole/dipole fitting on retained pixels in the confirmed coordinate frame.
-4. **Estimator equivalence:** compare this implementation against official PolSpice on controlled scalar maps, including a nontrivial mask, before calling it PolSpice-equivalent.
-5. **Independent cross-check:** compare with a distinct scalar cut-sky estimator such as NaMaster, documenting that it is a different estimator.
+DQ means **Doppler quadrupole**, the second-order kinematic temperature anisotropy induced by the observer's motion. It does not mean "dipole and quadrupole" subtraction.
 
-No observed (S_{1/2}), significance, or physical interpretation is reported by this implementation note.
+The selected LAMBDA product is the raw nine-year V-band frequency map. WMAP's calibration used the classical Doppler-dipole approximation; the published Copi et al. comparison therefore reports a no-DQ-correction case and a separate DQ-corrected case. The raw product is treated as uncorrected for DQ. The code does not synthesize a DQ correction.
+
+Preselected primary benchmark: Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9, **1281.8 microkelvin^4**. Table 2's DQ-corrected value, **1268.8 microkelvin^4**, is a separate sensitivity case and must not be selected after looking at our output.
+
+Sources:
+- Copi et al. (2015), https://doi.org/10.1093/mnras/stv1143
+- Copi et al. (2015), DQ discussion and kinematic quadrupole context: https://doi.org/10.1093/mnras/stv501
+- NASA LAMBDA WMAP DR5 map description, linked above.
+
+## 4. Scalar estimator implementation status
+
+The scalar adapter:
+- Computes masked-map and mask angular spectra to internal `lmax = 3*Nside-1` by default.
+- Transforms both to real-space correlations.
+- Applies the scalar mask-correlation division.
+- Projects the corrected correlation to the requested output `lmax`.
+- Integrates (S_{1/2}=\int_{-1}^{1/2}\xi_{cut}(\mu)^2d\mu).
+
+This is a scalar adaptation inspired by the correlation/mask-correction structure in NASA LAMBDA's Python port. It is **not** asserted to be official PolSpice or numerically equivalent to it. The high internal multipole cutoff is required to avoid truncating the mask correction at the output science cutoff.
+
+## 5. NaMaster independent cross-check
+
+An optional spin-0 NaMaster path is implemented using:
+- one scalar map in an `NmtField`;
+- the same binary mask;
+- a mode-coupling workspace;
+- unit-width bandpowers from ell=2 through ell=100;
+- decoupled bandpowers reconstructed into a low-ell spectrum and integrated to (S_{1/2}).
+
+NaMaster uses the MASTER/pseudo-(C_\ell) mode-coupling matrix and binned inversion. This is an independent estimator, not a PolSpice-equivalent estimator. Its bandpower window functions and binning must be retained in any scientific comparison.
+
+Documentation:
+- https://namaster.readthedocs.io/en/stable/api/pymaster.field.html
+- https://namaster.readthedocs.io/en/latest/1BasicFunctionality.html
+- https://namaster.readthedocs.io/en/latest/api/pymaster.workspaces.html
+
+## 6. Official PolSpice comparison — blocked, not claimed
+
+Official PolSpice v03-08-03 documentation identifies the supported scalar temperature use case and the `subav` / `subdipole` controls. However, the prior GitHub Actions attempts to retrieve the official v03-08-03 source from both official IAP hosts timed out. The HEALPix dependency was prepared, but the PolSpice source was not downloaded, compiled, or executed.
+
+Therefore no official PolSpice controlled-map comparison has yet occurred. Do not describe the current scalar implementation as validated against PolSpice.
+
+Next required action: obtain the official v03-08-03 archive from the maintainers or a verified mirror, record its checksum, build it, then run matched controlled scalar maps and masks through both implementations with identical monopole/dipole, lmax, apodization and mask settings.
+
+## 7. Remaining validation
+
+- Run the revised controlled-sky tests and NaMaster integration test in CI.
+- Compare the scalar adapter and NaMaster on identical deterministic masked synthetic maps; explain expected estimator differences.
+- Obtain and build official PolSpice before claiming equivalence.
+- Verify the WMAP preparation output metadata and retained fraction against the paper.
+- Only after those checks, compute the observed WMAP S1/2 and compare with the preselected Table 1 target.
+
+No WMAP observed S1/2 or significance result is claimed in this note.
