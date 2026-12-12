@@ -28,18 +28,39 @@ jobs:
           pkg-config --modversion healpix
           dpkg-query -W -f='${Package}=${Version}\n' libhealpix-dev libhealpix-cxx-dev libsharp-dev libcfitsio-dev | tee "$RUNNER_TEMP/dependency-versions.txt"
 
-      - name: Download exact PolSpice release from official IAP web host
+      - name: Download exact PolSpice release from official IAP mirrors
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/polspice"
           cd "$RUNNER_TEMP/polspice"
-          URL="https://www2.iap.fr/users/hivon/software/PolSpice/ftp/PolSpice_v03-08-03.tar.gz"
-          curl --fail --location --retry 2 --connect-timeout 20 "$URL" -o PolSpice_v03-08-03.tar.gz
-          test -s PolSpice_v03-08-03.tar.gz
-          file PolSpice_v03-08-03.tar.gz
-          tar -tzf PolSpice_v03-08-03.tar.gz | head -40
-          sha256sum PolSpice_v03-08-03.tar.gz | tee "$RUNNER_TEMP/polspice-source.sha256"
-          tar -xzf PolSpice_v03-08-03.tar.gz
+          FILE="PolSpice_v03-08-03.tar.gz"
+          URLS=(
+            "https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
+            "https://www2.iap.fr/users/hivon/software/PolSpice/$FILE"
+            "https://ftp.iap.fr/pub/from_users/hivon/PolSpice/$FILE"
+            "ftp://ftp.iap.fr/pub/from_users/hivon/PolSpice/$FILE"
+          )
+          downloaded=0
+          for URL in "${URLS[@]}"; do
+            echo "Trying official IAP release endpoint: $URL"
+            rm -f "$FILE"
+            if curl --fail --location --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 180 "$URL" -o "$FILE"; then
+              if test -s "$FILE" && tar -tzf "$FILE" >/dev/null 2>&1; then
+                echo "Downloaded and validated gzip tar archive from $URL"
+                printf '%s\n' "$URL" > "$RUNNER_TEMP/polspice-source-url.txt"
+                downloaded=1
+                break
+              fi
+              echo "Endpoint returned a non-empty file, but it is not a valid gzip tar archive."
+            else
+              echo "Endpoint unavailable; trying next official IAP endpoint."
+            fi
+          done
+          test "$downloaded" -eq 1 || { echo "All official IAP release endpoints failed. No third-party source fallback was used."; exit 1; }
+          file "$FILE"
+          tar -tzf "$FILE" | head -40
+          sha256sum "$FILE" | tee "$RUNNER_TEMP/polspice-source.sha256"
+          tar -xzf "$FILE"
           find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name Makefile_template \) -print
           find . -maxdepth 2 -type d -print
 
