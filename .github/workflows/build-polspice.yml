@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/cmb-observational-evidence-01
+      - research/cmb-scalar-spice-adapter-01
     paths:
       - .github/workflows/build-polspice.yml
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/polspice"
           cd "$RUNNER_TEMP/polspice"
-          URL="https://www2.iap.fr/users/hivon/software/PolSpice/PolSpice_v03-08-03.tar.gz"
+          URL="https://www2.iap.fr/users/hivon/software/PolSpice/ftp/PolSpice_v03-08-03.tar.gz"
           curl --fail --location --retry 2 --connect-timeout 20 "$URL" -o PolSpice_v03-08-03.tar.gz
           test -s PolSpice_v03-08-03.tar.gz
           file PolSpice_v03-08-03.tar.gz
