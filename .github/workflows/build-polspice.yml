@@ -1,0 +1,82 @@
+name: Build official PolSpice v03-08-03
+
+on:
+  push:
+    branches:
+      - research/cmb-observational-evidence-01
+    paths:
+      - .github/workflows/build-polspice.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Install build toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential gfortran cmake pkg-config libcfitsio-dev curl ca-certificates
+          gfortran --version
+          gcc --version
+          pkg-config --modversion cfitsio
+
+      - name: Download and verify official HEALPix 3.83 source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/healpix"
+          cd "$RUNNER_TEMP/healpix"
+          URL="https://downloads.sourceforge.net/project/healpix/Healpix_3.83/Healpix_3.83_2024Nov13.tar.gz"
+          curl --fail --location --retry 3 "$URL" -o Healpix_3.83_2024Nov13.tar.gz
+          echo "8876c18efc596fd706b2a004ac15f2fb60b795f2db6fbabea9d8ccf549531dda  Healpix_3.83_2024Nov13.tar.gz" | sha256sum --check -
+          tar -xzf Healpix_3.83_2024Nov13.tar.gz
+          HPX="$(find "$RUNNER_TEMP/healpix" -maxdepth 1 -type d -name 'Healpix_3.83*' | head -1)"
+          test -n "$HPX"
+          cd "$HPX"
+          FITSDIR=/usr FITSINC=/usr/include FC=gfortran CC=gcc ./configure -L --auto=f90
+          make -j2 f90-all
+          echo "HEALPIX=$HPX" >> "$GITHUB_ENV"
+          find "$HPX" -maxdepth 4 \( -name 'healpix.mod' -o -name 'libhealpix*' -o -name 'healpix.pc' \) -print
+
+      - name: Download exact PolSpice release from official IAP web host
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/polspice"
+          cd "$RUNNER_TEMP/polspice"
+          URL="https://www2.iap.fr/users/hivon/software/PolSpice/PolSpice_v03-08-03.tar.gz"
+          curl --fail --location --retry 2 --connect-timeout 20 "$URL" -o PolSpice_v03-08-03.tar.gz
+          test -s PolSpice_v03-08-03.tar.gz
+          file PolSpice_v03-08-03.tar.gz
+          tar -tzf PolSpice_v03-08-03.tar.gz | head -40
+          sha256sum PolSpice_v03-08-03.tar.gz | tee source.sha256
+          tar -xzf PolSpice_v03-08-03.tar.gz
+          find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name Makefile_template \) -print
+          find . -maxdepth 2 -type d -print
+
+      - name: Build using upstream CMake configuration
+        run: |
+          set -euo pipefail
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
+          if [ -z "$SRC" ]; then
+            echo "No CMakeLists.txt found; inspect release INSTALL rather than guessing."
+            find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f | head -160
+            exit 2
+          fi
+          mkdir -p "$SRC/build"
+          cd "$SRC/build"
+          FC=gfortran CC=gcc cmake .. -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_C_COMPILER=gcc -DHEALPIX="$HEALPIX" -DCFITSIO=/usr
+          cmake --build . --parallel 2
+          find "$SRC/../bin" -maxdepth 1 -type f -ls || true
+
+      - name: Verify executable and release identity
+        run: |
+          set -euo pipefail
+          EXE="$(find "$RUNNER_TEMP/polspice" -type f -name spice -perm -111 | head -1)"
+          test -n "$EXE"
+          "$EXE" -version
+          "$EXE" -usage
+          sha256sum "$EXE"
