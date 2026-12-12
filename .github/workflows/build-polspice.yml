@@ -58,10 +58,10 @@ jobs:
           fi
           mkdir -p "$SRC/build"
           cd "$SRC/build"
-          FC=gfortran CC=gcc cmake .. -DCMAKE_BUILD_TYPE=Release \\
-            -DHEALPIX="$HEALPIX_PREFIX" \\
-            -DHEALPIX_LIB="$HEALPIX_LIB" \\
-            -DHEALPIX_INCLUDE="$HEALPIX_INCLUDE" \\
+          FC=gfortran CC=gcc cmake .. -DCMAKE_BUILD_TYPE=Release \
+            -DHEALPIX="$HEALPIX_PREFIX" \
+            -DHEALPIX_LIB="$HEALPIX_LIB" \
+            -DHEALPIX_INCLUDE="$HEALPIX_INCLUDE" \
             -DSHARPDIR="$HEALPIX_LIB"
           cmake --build . --parallel 2
           mkdir -p "$RUNNER_TEMP/polspice-bin"
