@@ -1,10 +1,12 @@
 import unittest
 
+import healpy as hp
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 
 from research.cmb_anomaly_scalar import (
     cl_to_xi,
+    estimate_scalar_cut_sky,
     scalar_mask_corrected_xi,
     s12_from_xi_function,
     xi_to_cl,
@@ -32,6 +34,39 @@ class ScalarSpiceMathTests(unittest.TestCase):
         value = 2.0
         got = s12_from_xi_function(lambda mu: np.full_like(mu, value))
         self.assertAlmostEqual(got, value**2 * 1.5, places=12)
+
+    def test_masked_scalar_pipeline_on_controlled_healpix_sky(self):
+        nside, lmax = 16, 20
+        ells = np.arange(lmax + 1)
+        theory_cl = np.zeros(lmax + 1)
+        theory_cl[2:] = 1.0 / (ells[2:] * (ells[2:] + 1.0))
+        sky = hp.synfast(theory_cl, nside=nside, lmax=lmax, new=True, verbose=False)
+        theta, _ = hp.pix2ang(nside, np.arange(hp.nside2npix(nside)))
+        mask = (theta > 0.35).astype(float)
+        result = estimate_scalar_cut_sky(
+            sky, mask, lmax=lmax, internal_lmax=lmax, quadrature_order=128
+        )
+        self.assertTrue(np.isfinite(result["s12_uK4"]))
+        self.assertGreaterEqual(result["s12_uK4"], 0.0)
+        self.assertAlmostEqual(result["f_sky"], float(mask.mean()))
+        self.assertEqual(result["internal_lmax"], lmax)
+
+    def test_namaster_spin0_crosscheck_on_controlled_map(self):
+        try:
+            from research.cmb_anomaly_scalar import estimate_namaster_spin0
+            import pymaster  # noqa: F401
+        except ImportError:
+            self.skipTest("pymaster is not installed in this test environment")
+        nside, lmax = 16, 20
+        ells = np.arange(lmax + 1)
+        theory_cl = np.zeros(lmax + 1)
+        theory_cl[2:] = 1.0 / (ells[2:] * (ells[2:] + 1.0))
+        sky = hp.synfast(theory_cl, nside=nside, lmax=lmax, new=True, verbose=False)
+        theta, _ = hp.pix2ang(nside, np.arange(hp.nside2npix(nside)))
+        mask = (theta > 0.35).astype(float)
+        result = estimate_namaster_spin0(sky, mask, lmax=lmax)
+        self.assertEqual(len(result["bandpowers_uK2"]), lmax - 1)
+        self.assertTrue(np.isfinite(result["s12_from_bandpowers_uK4"]))
 
 
 if __name__ == "__main__":
