@@ -27,7 +27,7 @@ jobs:
       - name: Install analysis dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy scipy astropy healpy
+          sudo apt-get update\n          sudo apt-get install -y libfftw3-dev libgsl-dev libcfitsio-dev\n          python -m pip install numpy scipy astropy healpy pymaster
       - name: Verify source data checksums
         working-directory: data/cmb/wmap_dr5
         run: sha256sum --check SHA256SUMS
@@ -37,7 +37,7 @@ jobs:
           python research/cmb-anomaly/scalar_spice.py \
             --map data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits \
             --mask data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits \
-            --output artifacts/wmap_v_kq75_provisional.json
+            --output artifacts/wmap_v_kq75_provisional.json \\\n            --namaster
       - name: Upload provisional result
         uses: actions/upload-artifact@v4
         with:
