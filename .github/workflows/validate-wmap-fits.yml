@@ -49,3 +49,53 @@ jobs:
           fi
           git commit -m 'Add WMAP FITS metadata and mask validation report'
           git push origin HEAD:research/cmb-observational-evidence-01
+
+  polspice-build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Install compilers and system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gfortran cmake pkg-config libcfitsio-dev curl ca-certificates
+          gfortran --version
+          gcc --version
+          pkg-config --modversion cfitsio
+
+      - name: Install HEALPix Fortran dependency
+        run: |
+          set -euo pipefail
+          curl -Ls https://micro.mamba.pm/install.sh | bash
+          "$HOME/.local/bin/micromamba" create -y -p "$RUNNER_TEMP/cmb-env" -c conda-forge healpix cfitsio
+          "$HOME/.local/bin/micromamba" run -p "$RUNNER_TEMP/cmb-env" bash -lc 'find "$CONDA_PREFIX" -maxdepth 4 \( -iname "*healpix*" -o -name "healpix.mod" \) | head -100'
+
+      - name: Download official PolSpice v03-08-03 source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/polspice"
+          cd "$RUNNER_TEMP/polspice"
+          curl --fail --location --retry 3 "https://ftp.iap.fr/pub/from_users/hivon/PolSpice/PolSpice_v03-08-03.tar.gz" -o PolSpice_v03-08-03.tar.gz
+          sha256sum PolSpice_v03-08-03.tar.gz | tee source.sha256
+          tar -xzf PolSpice_v03-08-03.tar.gz
+          find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt \) -print
+          find . -maxdepth 2 -type d -print
+
+      - name: Build and verify official executable
+        run: |
+          set -euo pipefail
+          HPX="$RUNNER_TEMP/cmb-env"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
+          if [ -z "$SRC" ]; then
+            echo "No CMakeLists.txt found. Upstream source INSTALL must be followed manually; no guessed Makefile build will be attempted."
+            find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f | head -120
+            exit 2
+          fi
+          mkdir -p "$SRC/build"
+          cd "$SRC/build"
+          cmake .. -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_C_COMPILER=gcc -DCFITSIO="$HPX"
+          cmake --build . --parallel 2
+          EXE="$(find "$RUNNER_TEMP/polspice" -type f -name spice -perm -111 | head -1)"
+          test -n "$EXE"
+          "$EXE" -version
+          "$EXE" -usage
+          sha256sum "$EXE"
