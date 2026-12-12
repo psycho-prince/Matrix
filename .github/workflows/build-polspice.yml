@@ -46,13 +46,13 @@ jobs:
       - name: Build using upstream CMake configuration
         run: |
           set -euo pipefail
-          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\\n' | head -1)"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           test -n "$SRC"
           HEALPIX_PREFIX="$(pkg-config --variable=prefix healpix)"
           HEALPIX_LIB="$(pkg-config --variable=libdir healpix)"
           HEALPIX_MOD="$(pkg-config --variable=moddir healpix || true)"
           HEALPIX_INC_FLAGS="$(pkg-config --cflags-only-I healpix)"
-          HEALPIX_INCLUDE="$(printf '%s\\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\\n' | sed -n 's/^-I//p' | paste -sd';' -)"
+          HEALPIX_INCLUDE="$(printf '%s\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\n' | sed -n 's/^-I//p' | paste -sd';' -)"
           if [ -n "$HEALPIX_MOD" ]; then
             HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${HEALPIX_MOD}"
           fi
