@@ -30,7 +30,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           sudo apt-get update
-          sudo apt-get install -y libfftw3-dev libgsl-dev
+          sudo apt-get install -y libfftw3-dev libgsl-dev libcfitsio-dev
           python -m pip install numpy scipy healpy pymaster
       - name: Run scalar estimator tests
         run: |
