@@ -35,4 +35,4 @@ jobs:
           mkdir -p research
           touch research/__init__.py
           cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
-          python tests/test_scalar_spice.py -v
+          PYTHONPATH=. python tests/test_scalar_spice.py -v
