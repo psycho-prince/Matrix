@@ -121,3 +121,10 @@ A code audit found that the experimental scalar adapter projected the corrected 
 The adapter now calculates the primary S_1/2 by reconstructing xi from the projected output C_ell only. The former full-internal-range integral is retained as `s12_internal_lmax_diagnostic_uK4`, explicitly diagnostic and not the reported statistic. A regression test checks that the reported S_1/2 is the integral of the returned output C_ell under the same quadrature.
 
 The previous WMAP values (1170.4273 and 1294.3087 microkelvin^4) predate this correction. They are superseded as provisional measurements and must not be used as the corrected result. The WMAP workflow must be rerun before quoting a revised value. This correction does not establish equivalence to PolSpice or resolve all estimator differences.
+
+
+## 11. Monopole/dipole exclusion audit (2026-12-12)
+
+A further comparison audit found that the scalar adapter's reconstructed output spectrum retained numerical ell=0 and ell=1 coefficients, while the NaMaster reconstruction explicitly populated only ell=2 through ell=lmax. The scalar adapter now sets its output spectrum's first two coefficients to zero before reconstructing xi and integrating S_1/2. A regression assertion verifies both coefficients are exactly zero and that the reported statistic is computed from the resulting output spectrum.
+
+This makes the multipole support consistent at the level of the reconstructed spectrum (ell=2..lmax); it does not make the scalar correlation estimator and NaMaster MASTER estimator equivalent. The corrected WMAP workflow must finish before any new value is reported. The earlier corrected-but-pre-monopole-exclusion scalar value is also superseded.
