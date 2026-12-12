@@ -140,8 +140,14 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
     mu, weights = leggauss(order)
     xi = scalar_mask_corrected_xi(map_cl, mask_cl, mu)
     cut_cl = xi_to_cl(xi, mu, weights, lmax)
-    # Evaluate the corrected correlation at dedicated quadrature nodes on [-1, 1/2].
-    s12 = s12_from_xi_function(
+    # S_1/2 must use the declared output multipole range, not the
+    # higher-l internal mask-correction range. Reconstruct xi from the
+    # projected output C_ell before integrating.
+    s12_output = s12_from_xi_function(
+        lambda x: cl_to_xi(cut_cl, x), order=order
+    )
+    # Retain the untruncated internal-range integral as a diagnostic only.
+    s12_internal_diagnostic = s12_from_xi_function(
         lambda x: scalar_mask_corrected_xi(map_cl, mask_cl, x), order=order
     )
     return {
@@ -151,8 +157,9 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
         "nside": int(nside), "f_sky": float(mask.mean()),
         "units_input": "uK", "units_s12": "uK^4", "anafast_iter": 0,
         "map_cl": map_cl.tolist(), "mask_cl": mask_cl.tolist(),
-        "cut_sky_cl": cut_cl.tolist(), "s12_uK4": s12,
-        "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5]",
+        "cut_sky_cl": cut_cl.tolist(), "s12_uK4": s12_output,
+        "s12_internal_lmax_diagnostic_uK4": s12_internal_diagnostic,
+        "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5], with xi reconstructed only from output C_ell=2..lmax",
         "warning": "Not validated against official PolSpice or published WMAP benchmark.",
     }
 
