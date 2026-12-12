@@ -18,51 +18,53 @@ jobs:
     steps:
       - name: Install build toolchain
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y build-essential gfortran cmake pkg-config libcfitsio-dev curl ca-certificates python3
+          sudo apt-get install -y build-essential gfortran cmake pkg-config libcfitsio-dev curl ca-certificates
           gfortran --version
           gcc --version
           pkg-config --modversion cfitsio
 
-      - name: Install HEALPix Fortran library
-        shell: bash -l {0}
+      - name: Install HEALPix Fortran dependency
         run: |
           set -euo pipefail
           curl -Ls https://micro.mamba.pm/install.sh | bash
-          "$HOME/.local/bin/micromamba" create -y -p "$RUNNER_TEMP/cmb-env" -c conda-forge healpix cfitsio
-          "$HOME/.local/bin/micromamba" run -p "$RUNNER_TEMP/cmb-env" bash -lc 'echo "HEALPIX package files:"; find "$CONDA_PREFIX" -maxdepth 3 \( -iname "*healpix*" -o -name "healpix.mod" \) | head -80'
-          echo "$RUNNER_TEMP/cmb-env" > "$RUNNER_TEMP/healpix_prefix.txt"
+          "$HOME/.local/bin/micromamba" create -y -p "$RUNNER_TEMP/cmb-env" -c conda-forge healpix
+          echo "$RUNNER_TEMP/cmb-env" >> "$GITHUB_ENV"
+          echo "HEALPIX=$RUNNER_TEMP/cmb-env" >> "$GITHUB_ENV"
+          find "$RUNNER_TEMP/cmb-env" -maxdepth 4 \( -iname '*healpix*' -o -name 'healpix.mod' \) | head -100
 
-      - name: Download pinned upstream PolSpice release
+      - name: Download exact release from official IAP web host
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/polspice"
           cd "$RUNNER_TEMP/polspice"
-          URL="https://ftp.iap.fr/pub/from_users/hivon/PolSpice/PolSpice_v03-08-03.tar.gz"
-          curl --fail --location --retry 3 "$URL" -o PolSpice_v03-08-03.tar.gz
+          URL="https://www2.iap.fr/users/hivon/software/PolSpice/PolSpice_v03-08-03.tar.gz"
+          curl --fail --location --retry 2 --connect-timeout 20 "$URL" -o PolSpice_v03-08-03.tar.gz
+          test -s PolSpice_v03-08-03.tar.gz
+          file PolSpice_v03-08-03.tar.gz
+          tar -tzf PolSpice_v03-08-03.tar.gz | head -40
           sha256sum PolSpice_v03-08-03.tar.gz | tee source.sha256
           tar -xzf PolSpice_v03-08-03.tar.gz
-          find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name README \) -print
+          find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name Makefile_template \) -print
           find . -maxdepth 2 -type d -print
 
-      - name: Configure and build PolSpice
-        shell: bash -l {0}
+      - name: Build using upstream documented CMake procedure
         run: |
           set -euo pipefail
-          HPX="$RUNNER_TEMP/cmb-env"
-          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 2 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           if [ -z "$SRC" ]; then
-            echo "No CMakeLists.txt found in official source archive; inspect upstream INSTALL and stop rather than guessing a Makefile."
-            find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f | head -100
+            echo "No CMakeLists.txt found; stop and follow the release's INSTALL instructions rather than guessing."
+            find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f | head -160
             exit 2
           fi
           mkdir -p "$SRC/build"
           cd "$SRC/build"
-          cmake .. -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_C_COMPILER=gcc -DCFITSIO="$HPX"
+          FC=gfortran CC=gcc cmake .. -DHEALPIX="$HEALPIX" -DCFITSIO="$HEALPIX"
           cmake --build . --parallel 2
+          find "$SRC/bin" -maxdepth 1 -type f -ls
 
       - name: Verify executable and release identity
-        shell: bash -l {0}
         run: |
           set -euo pipefail
           EXE="$(find "$RUNNER_TEMP/polspice" -type f -name spice -perm -111 | head -1)"
