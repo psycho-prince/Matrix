@@ -1,0 +1,38 @@
+name: Test scalar CMB correlation estimator
+
+on:
+  push:
+    branches:
+      - research/cmb-scalar-spice-adapter-01
+    paths:
+      - research/cmb-anomaly/scalar_spice.py
+      - tests/test_scalar_spice.py
+      - .github/workflows/test-scalar-spice.yml
+  pull_request:
+    paths:
+      - research/cmb-anomaly/scalar_spice.py
+      - tests/test_scalar_spice.py
+      - .github/workflows/test-scalar-spice.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install numerical dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy healpy
+      - name: Run scalar estimator unit tests
+        run: |
+          mkdir -p research
+          touch research/__init__.py
+          cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
+          python -m unittest discover -s tests -v
