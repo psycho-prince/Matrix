@@ -112,3 +112,12 @@ No p-value is calculated. The current output is provisional and does not yet mee
 ## 9. Outstanding blocker: official PolSpice controlled-map comparison
 
 The official v03-08-03 source download from both IAP endpoints has timed out from GitHub Actions in previous attempts. No official binary was built. A controlled synthetic-map comparison against official PolSpice therefore remains unperformed. This is the sole major requested comparison still blocked by external source availability; do not claim it has been completed.
+
+
+## 10. Estimator audit finding: output multipole truncation (2026-12-12)
+
+A code audit found that the experimental scalar adapter projected the corrected correlation to an output spectrum truncated at the requested science cutoff (normally ell=100), but calculated its reported S_1/2 directly from the untruncated internal corrected correlation (normally through ell=383). This mixed the internal mask-correction bandwidth with the science statistic's output bandwidth and made the comparison with the NaMaster ell<=100 reconstruction inconsistent.
+
+The adapter now calculates the primary S_1/2 by reconstructing xi from the projected output C_ell only. The former full-internal-range integral is retained as `s12_internal_lmax_diagnostic_uK4`, explicitly diagnostic and not the reported statistic. A regression test checks that the reported S_1/2 is the integral of the returned output C_ell under the same quadrature.
+
+The previous WMAP values (1170.4273 and 1294.3087 microkelvin^4) predate this correction. They are superseded as provisional measurements and must not be used as the corrected result. The WMAP workflow must be rerun before quoting a revised value. This correction does not establish equivalence to PolSpice or resolve all estimator differences.
