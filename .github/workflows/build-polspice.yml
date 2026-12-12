@@ -14,7 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Install build toolchain
         run: |
@@ -25,16 +25,24 @@ jobs:
           gcc --version
           pkg-config --modversion cfitsio
 
-      - name: Install HEALPix Fortran dependency
+      - name: Download and verify official HEALPix 3.83 source
         run: |
           set -euo pipefail
-          curl -Ls https://micro.mamba.pm/install.sh | bash
-          "$HOME/.local/bin/micromamba" create -y -p "$RUNNER_TEMP/cmb-env" -c conda-forge healpix
-          echo "$RUNNER_TEMP/cmb-env" >> "$GITHUB_ENV"
-          echo "HEALPIX=$RUNNER_TEMP/cmb-env" >> "$GITHUB_ENV"
-          find "$RUNNER_TEMP/cmb-env" -maxdepth 4 \( -iname '*healpix*' -o -name 'healpix.mod' \) | head -100
+          mkdir -p "$RUNNER_TEMP/healpix"
+          cd "$RUNNER_TEMP/healpix"
+          URL="https://downloads.sourceforge.net/project/healpix/Healpix_3.83/Healpix_3.83_2024Nov13.tar.gz"
+          curl --fail --location --retry 3 "$URL" -o Healpix_3.83_2024Nov13.tar.gz
+          echo "8876c18efc596fd706b2a004ac15f2fb60b795f2db6fbabea9d8ccf549531dda  Healpix_3.83_2024Nov13.tar.gz" | sha256sum --check -
+          tar -xzf Healpix_3.83_2024Nov13.tar.gz
+          HPX="$(find "$RUNNER_TEMP/healpix" -maxdepth 1 -type d -name 'Healpix_3.83*' | head -1)"
+          test -n "$HPX"
+          cd "$HPX"
+          FITSDIR=/usr FITSINC=/usr/include FC=gfortran CC=gcc ./configure -L --auto=f90
+          make -j2 f90-all
+          echo "HEALPIX=$HPX" >> "$GITHUB_ENV"
+          find "$HPX" -maxdepth 4 \( -name 'healpix.mod' -o -name 'libhealpix*' -o -name 'healpix.pc' \) -print
 
-      - name: Download exact release from official IAP web host
+      - name: Download exact PolSpice release from official IAP web host
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/polspice"
@@ -49,20 +57,20 @@ jobs:
           find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name Makefile_template \) -print
           find . -maxdepth 2 -type d -print
 
-      - name: Build using upstream documented CMake procedure
+      - name: Build using upstream CMake configuration
         run: |
           set -euo pipefail
           SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           if [ -z "$SRC" ]; then
-            echo "No CMakeLists.txt found; stop and follow the release's INSTALL instructions rather than guessing."
+            echo "No CMakeLists.txt found; inspect release INSTALL rather than guessing."
             find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f | head -160
             exit 2
           fi
           mkdir -p "$SRC/build"
           cd "$SRC/build"
-          FC=gfortran CC=gcc cmake .. -DHEALPIX="$HEALPIX" -DCFITSIO="$HEALPIX"
+          FC=gfortran CC=gcc cmake .. -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_C_COMPILER=gcc -DHEALPIX="$HEALPIX" -DCFITSIO=/usr
           cmake --build . --parallel 2
-          find "$SRC/bin" -maxdepth 1 -type f -ls
+          find "$SRC/../bin" -maxdepth 1 -type f -ls || true
 
       - name: Verify executable and release identity
         run: |
