@@ -70,8 +70,17 @@ jobs:
           HEALPIX_LIB="$(pkg-config --variable=libdir healpix)"
           HEALPIX_MOD="$(pkg-config --variable=moddir healpix || true)"
           HEALPIX_INC_FLAGS="$(pkg-config --cflags-only-I healpix)"
-          HEALPIX_INCLUDE="$(printf '%s\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\n' | sed -n 's/^-I//p' | paste -sd';' -)"
+          HEALPIX_INCLUDE="$(printf '%s\\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\\n' | sed -n 's/^-I//p' | paste -sd';' -)"
           if [ -n "$HEALPIX_MOD" ]; then HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${HEALPIX_MOD}"; fi
+          # Add the actual directory containing Debian HEALPix Fortran modules.
+          while IFS= read -r MODDIR; do
+            case ";${HEALPIX_INCLUDE};" in *";${MODDIR};"*) ;; *) HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${MODDIR}" ;; esac
+          done < <(find /usr -type f -name 'healpix_types.mod' -printf '%h\\n' 2>/dev/null)
+          if ! find /usr -type f -name 'healpix_types.mod' -print -quit 2>/dev/null | grep -q .; then
+            echo "HEALPix Fortran module healpix_types.mod not found in installed packages."
+            exit 1
+          fi
+          echo "HEALPix include/module search path: ${HEALPIX_INCLUDE}"
           mkdir -p "$SRC/build"
           cd "$SRC/build"
           FC=gfortran CC=gcc cmake .. -DCMAKE_BUILD_TYPE=Release \
