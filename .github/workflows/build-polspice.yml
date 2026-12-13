@@ -51,9 +51,21 @@ jobs:
           HEALPIX_ROOT="$(find "$RUNNER_TEMP/healpix" -mindepth 1 -maxdepth 1 -type d -name 'Healpix_*' | head -1)"
           test -n "$HEALPIX_ROOT"
           cd "$HEALPIX_ROOT"
-          # HEALPix documents --auto=f90 as the supported non-interactive
-          # configuration path; this configures Fortran 90 and libsharp only.
-          FC=gfortran CC=gcc FITSDIR=/usr PROFILE_EDIT=0 ./configure --auto=f90
+          # HEALPix 3.83's configure script expects the CFITSIO static
+          # archive inside FITSDIR. Ubuntu installs it in the architecture-
+          # specific library directory, not directly under /usr.
+          CFITSIO_STATIC="$(find /usr/lib -type f -name 'libcfitsio.a' -print -quit)"
+          if [ -z "$CFITSIO_STATIC" ]; then
+            echo "libcfitsio.a was not installed by libcfitsio-dev."
+            dpkg -L libcfitsio-dev
+            exit 1
+          fi
+          FITSDIR="$(dirname "$CFITSIO_STATIC")"
+          echo "Using CFITSIO static library: $CFITSIO_STATIC"
+          # --auto=f90 is the documented batch mode. -L keeps the generated
+          # HEALPix configuration local to this build rather than editing
+          # the runner user's profile.
+          FC=gfortran CC=gcc FITSDIR="$FITSDIR" FITSINC=/usr/include PROFILE_EDIT=0 ./configure -L --auto=f90
           make -j2 f90-all
           MODFILE="$(find "$HEALPIX_ROOT" -type f -iname 'healpix_types.mod' -print -quit)"
           test -n "$MODFILE"
@@ -95,7 +107,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f -name CMakeLists.txt -printf '%h\\n' | head -1)"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           test -n "$SRC"
           MODFILE="$(find "$HEALPIX_ROOT" -type f -iname 'healpix_types.mod' -print -quit)"
           test -n "$MODFILE"
