@@ -57,12 +57,28 @@ def run_polspice(executable: Path, map_path: Path, mask_path: Path,
     params = build_parameters(map_path, mask_path, output_dir, nlmax)
     option_file = output_dir / "polspice_options.txt"
     option_file.write_text("".join(f"{key} = {value}\n" for key, value in sorted(params.items())))
-    version_result = subprocess.run([str(executable), "-version"], check=True,
-                                     text=True, capture_output=True)
+    # The official v03-08-03 release documents -about (not -version)
+    # as its release-identification flag.
+    version_result = subprocess.run([str(executable), "-about"],
+                                    text=True, capture_output=True)
+    if version_result.returncode != 0:
+        raise RuntimeError(
+            "PolSpice -about failed "
+            f"(exit {version_result.returncode}): "
+            f"{version_result.stdout}\n{version_result.stderr}"
+        )
     version = (version_result.stdout + "\n" + version_result.stderr).strip()
     command = [str(executable), "-optinfile", str(option_file)]
-    completed = subprocess.run(command, cwd=output_dir, check=True,
-                                text=True, capture_output=True)
+    completed = subprocess.run(command, cwd=output_dir,
+                               text=True, capture_output=True)
+    if completed.returncode != 0:
+        raise RuntimeError(
+            "PolSpice execution failed "
+            f"(exit {completed.returncode}).\n"
+            f"stdout:\n{completed.stdout}\n"
+            f"stderr:\n{completed.stderr}\n"
+            f"parameter file: {option_file}"
+        )
     cl_file = output_dir / "polspice_cl.txt"
     cor_file = output_dir / "polspice_correlation.txt"
     if not cl_file.is_file() or not cor_file.is_file():
