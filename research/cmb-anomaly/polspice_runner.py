@@ -68,7 +68,7 @@ def run_polspice(executable: Path, map_path: Path, mask_path: Path,
             f"{version_result.stdout}\n{version_result.stderr}"
         )
     version = (version_result.stdout + "\n" + version_result.stderr).strip()
-    command = [str(executable), "-optinfile", str(option_file)]
+    command = [str(executable), "-optinfile", str(option_file.resolve())]
     completed = subprocess.run(command, cwd=output_dir,
                                text=True, capture_output=True)
     if completed.returncode != 0:
