@@ -71,3 +71,12 @@ A pass on a synthetic map is necessary but not sufficient for the WMAP reproduct
 ## 6. Significance gate
 
 Do not run the final significance ensemble until the estimator validation and WMAP reproduction pass. Then generate Gaussian statistically isotropic Lambda-CDM skies using a documented best-fit temperature C_ell, Nside=128 and ell_max=100; apply the same mask downgrade/threshold, retained-sky monopole/dipole subtraction, and identical estimator settings to every realization. Use enough realizations to resolve the lower tail (the reference Copi et al. analysis used 10^6). Record the empirical p-value as (1 + number of realizations with S_1/2 <= observed)/(N + 1), with Monte Carlo uncertainty, and check convergence as N increases. This significance stage is deliberately not implemented or launched yet.
+
+
+## 7. Python integration driver added (2026-12-13)
+
+The archived `zonca/python_spice` wrapper was reviewed as a historical interface reference, but not adopted because it relies on Python-2-era constructs and has defaults that do not match this validation (notably `polarization=YES` and `dry=YES`). The official v03-08-03 README defines `dry=YES` as permissive reading of partly corrupted FITS headers; it is not a dry-run switch.
+
+Matrix now includes `research/cmb-anomaly/polspice_runner.py`, which writes an explicit temperature-only parameter file and invokes an installed official `spice` executable. It sets `subav=YES`, `subdipole=YES`, `nlmax=383`, no apodization, no beam/pixel correction, `polarization=NO`, and `dry=NO`. It records the executable, input and output hashes and exact settings in a JSON manifest. The driver tests are included in CI.
+
+This is integration plumbing only. It does not download/build PolSpice, parse the output FITS tables, or establish numerical equivalence. The controlled comparison described above remains outstanding until the official executable is available.
