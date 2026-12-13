@@ -35,6 +35,37 @@ jobs:
           pkg-config --modversion healpix
           dpkg-query -W -f='${Package}=${Version}\n' libhealpix-dev libhealpix-cxx-dev libsharp-dev libcfitsio-dev | tee "$RUNNER_TEMP/dependency-versions.txt"
 
+      - name: Build HEALPix Fortran 90 library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/healpix"
+          cd "$RUNNER_TEMP/healpix"
+          HEALPIX_ARCHIVE="Healpix_3.83_2024Nov13.tar.gz"
+          HEALPIX_URL="https://sourceforge.net/projects/healpix/files/Healpix_3.83/$HEALPIX_ARCHIVE/download"
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 600 "$HEALPIX_URL" -o "$HEALPIX_ARCHIVE"
+          test -s "$HEALPIX_ARCHIVE"
+          gzip -t "$HEALPIX_ARCHIVE"
+          tar -tzf "$HEALPIX_ARCHIVE" >/dev/null
+          tar -xzf "$HEALPIX_ARCHIVE"
+          HEALPIX_ROOT="$(find "$RUNNER_TEMP/healpix" -mindepth 1 -maxdepth 1 -type d -name 'Healpix_*' | head -1)"
+          test -n "$HEALPIX_ROOT"
+          cd "$HEALPIX_ROOT"
+          # HEALPix documents --auto=f90 as the supported non-interactive
+          # configuration path; this configures Fortran 90 and libsharp only.
+          FC=gfortran CC=gcc FITSDIR=/usr PROFILE_EDIT=0 ./configure --auto=f90
+          make -j2 f90-all
+          MODFILE="$(find "$HEALPIX_ROOT" -type f -iname 'healpix_types.mod' -print -quit)"
+          test -n "$MODFILE"
+          MODDIR="$(dirname "$MODFILE")"
+          echo "HEALPIX_ROOT=$HEALPIX_ROOT" >> "$GITHUB_ENV"
+          echo "HEALPIX_MODDIR=$MODDIR" >> "$GITHUB_ENV"
+          echo "HEALPIX_LIBDIR=$HEALPIX_ROOT/lib" >> "$GITHUB_ENV"
+          echo "HEALPix root: $HEALPIX_ROOT"
+          echo "HEALPix module directory: $MODDIR"
+          find "$HEALPIX_ROOT" -type f \( -name '*.mod' -o -name 'lib*.a' -o -name 'lib*.so' \) -print | sort
+          test -d "$HEALPIX_ROOT/lib"
+
       - name: Download authentic official PolSpice v03-08-03 archive
         shell: bash
         run: |
@@ -64,30 +95,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f -name CMakeLists.txt -printf '%h\\n' | head -1)"
           test -n "$SRC"
-          HEALPIX_PREFIX="$(pkg-config --variable=prefix healpix)"
-          HEALPIX_LIB="$(pkg-config --variable=libdir healpix)"
-          HEALPIX_MOD="$(pkg-config --variable=moddir healpix || true)"
-          HEALPIX_INC_FLAGS="$(pkg-config --cflags-only-I healpix)"
-          HEALPIX_INCLUDE="$(printf '%s\\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\\n' | sed -n 's/^-I//p' | paste -sd';' -)"
-          if [ -n "$HEALPIX_MOD" ]; then HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${HEALPIX_MOD}"; fi
-          # Add the actual directory containing Debian HEALPix Fortran modules.
-          while IFS= read -r MODDIR; do
-            case ";${HEALPIX_INCLUDE};" in *";${MODDIR};"*) ;; *) HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${MODDIR}" ;; esac
-          done < <(find /usr -type f -name 'healpix_types.mod' -printf '%h\\n' 2>/dev/null)
-          if ! find /usr -type f -name 'healpix_types.mod' -print -quit 2>/dev/null | grep -q .; then
-            echo "HEALPix Fortran module healpix_types.mod not found in installed packages."
-            exit 1
-          fi
-          echo "HEALPix include/module search path: ${HEALPIX_INCLUDE}"
+          MODFILE="$(find "$HEALPIX_ROOT" -type f -iname 'healpix_types.mod' -print -quit)"
+          test -n "$MODFILE"
+          HEALPIX_MODDIR="$(dirname "$MODFILE")"
+          HEALPIX_LIBDIR="$HEALPIX_ROOT/lib"
+          echo "Using HEALPix root: $HEALPIX_ROOT"
+          echo "Using HEALPix module directory: $HEALPIX_MODDIR"
+          echo "Using HEALPix library directory: $HEALPIX_LIBDIR"
+          find "$HEALPIX_ROOT" -type f \( -name '*.mod' -o -name 'lib*.a' -o -name 'lib*.so' \) -print | sort
           mkdir -p "$SRC/build"
           cd "$SRC/build"
           FC=gfortran CC=gcc cmake .. -DCMAKE_BUILD_TYPE=Release \
-            -DHEALPIX="$HEALPIX_PREFIX" \
-            -DHEALPIX_LIB="$HEALPIX_LIB" \
-            -DHEALPIX_INCLUDE="$HEALPIX_INCLUDE" \
-            -DSHARPDIR="$HEALPIX_LIB"
+            -DHEALPIX="$HEALPIX_ROOT" \
+            -DHEALPIX_LIB="$HEALPIX_LIBDIR" \
+            -DHEALPIX_INCLUDE="$HEALPIX_MODDIR" \
+            -DSHARPDIR="$HEALPIX_LIBDIR"
           cmake --build . --parallel 2
           EXE="$(find "$RUNNER_TEMP/polspice" -type f -name spice -perm -111 | head -1)"
           test -n "$EXE"
