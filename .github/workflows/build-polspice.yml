@@ -42,11 +42,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/polspice"
           cd "$RUNNER_TEMP/polspice"
           FILE="PolSpice_v03-08-03.tar.gz"
-          URL="https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30 --max-time 600 "$URL" -o "$FILE"
+          OFFICIAL_URL="https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
+          WAYBACK_URL="https://web.archive.org/web/20250322180447/https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
+          if curl --fail --location --retry 2 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 120 "$OFFICIAL_URL" -o "$FILE"; then
+            SOURCE_URL="$OFFICIAL_URL"
+          else
+            echo "Official PolSpice host unavailable; trying archived official release."
+            rm -f "$FILE"
+            curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 600 "$WAYBACK_URL" -o "$FILE"
+            SOURCE_URL="$WAYBACK_URL"
+          fi
           test -s "$FILE"
+          gzip -t "$FILE"
           tar -tzf "$FILE" >/dev/null
-          printf '%s\n' "$URL" > "$RUNNER_TEMP/source-url.txt"
+          printf '%s\n' "$SOURCE_URL" > "$RUNNER_TEMP/source-url.txt"
           sha256sum "$FILE" | tee "$RUNNER_TEMP/source.sha256"
           tar -xzf "$FILE"
           find . -maxdepth 4 -type f -name CMakeLists.txt -print
