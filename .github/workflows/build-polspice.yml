@@ -1,23 +1,30 @@
-name: Build official PolSpice v03-08-03
+name: Build and validate official PolSpice v03-08-03
 
 on:
   push:
     branches:
-      - research/cmb-observational-evidence-01
       - research/cmb-scalar-spice-adapter-01
     paths:
       - .github/workflows/build-polspice.yml
+      - research/cmb-anomaly/polspice_runner.py
+      - research/cmb-anomaly/run_polspice_validation.py
+      - research/cmb-anomaly/scalar_spice.py
+      - data/cmb/wmap_dr5/**
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-validate:
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
-      - name: Install build toolchain and HEALPix dependencies
+      - uses: actions/checkout@v4
+        with:
+          ref: research/cmb-scalar-spice-adapter-01
+
+      - name: Install official PolSpice build dependencies
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -28,55 +35,34 @@ jobs:
           pkg-config --modversion healpix
           dpkg-query -W -f='${Package}=${Version}\n' libhealpix-dev libhealpix-cxx-dev libsharp-dev libcfitsio-dev | tee "$RUNNER_TEMP/dependency-versions.txt"
 
-      - name: Download exact PolSpice release from official IAP mirrors
+      - name: Download authentic official PolSpice v03-08-03 archive
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/polspice"
           cd "$RUNNER_TEMP/polspice"
           FILE="PolSpice_v03-08-03.tar.gz"
-          URLS=(
-            "https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
-            "https://www2.iap.fr/users/hivon/software/PolSpice/$FILE"
-            "https://ftp.iap.fr/pub/from_users/hivon/PolSpice/$FILE"
-            "ftp://ftp.iap.fr/pub/from_users/hivon/PolSpice/$FILE"
-          )
-          downloaded=0
-          for URL in "${URLS[@]}"; do
-            echo "Trying official IAP release endpoint: $URL"
-            rm -f "$FILE"
-            if curl --fail --location --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 180 "$URL" -o "$FILE"; then
-              if test -s "$FILE" && tar -tzf "$FILE" >/dev/null 2>&1; then
-                echo "Downloaded and validated gzip tar archive from $URL"
-                printf '%s\n' "$URL" > "$RUNNER_TEMP/polspice-source-url.txt"
-                downloaded=1
-                break
-              fi
-              echo "Endpoint returned a non-empty file, but it is not a valid gzip tar archive."
-            else
-              echo "Endpoint unavailable; trying next official IAP endpoint."
-            fi
-          done
-          test "$downloaded" -eq 1 || { echo "All official IAP release endpoints failed. No third-party source fallback was used."; exit 1; }
-          file "$FILE"
-          tar -tzf "$FILE" | head -40
-          sha256sum "$FILE" | tee "$RUNNER_TEMP/polspice-source.sha256"
+          URL="https://www2.iap.fr/users/hivon/software/PolSpice/ftp/$FILE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30 --max-time 600 "$URL" -o "$FILE"
+          test -s "$FILE"
+          tar -tzf "$FILE" >/dev/null
+          printf '%s\n' "$URL" > "$RUNNER_TEMP/source-url.txt"
+          sha256sum "$FILE" | tee "$RUNNER_TEMP/source.sha256"
           tar -xzf "$FILE"
-          find . -maxdepth 3 -type f \( -name INSTALL -o -name CMakeLists.txt -o -name Makefile_template \) -print
-          find . -maxdepth 2 -type d -print
+          find . -maxdepth 4 -type f -name CMakeLists.txt -print
 
-      - name: Build using upstream CMake configuration
+      - name: Build official release from source
+        shell: bash
         run: |
           set -euo pipefail
-          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 3 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
+          SRC="$(find "$RUNNER_TEMP/polspice" -maxdepth 4 -type f -name CMakeLists.txt -printf '%h\n' | head -1)"
           test -n "$SRC"
           HEALPIX_PREFIX="$(pkg-config --variable=prefix healpix)"
           HEALPIX_LIB="$(pkg-config --variable=libdir healpix)"
           HEALPIX_MOD="$(pkg-config --variable=moddir healpix || true)"
           HEALPIX_INC_FLAGS="$(pkg-config --cflags-only-I healpix)"
           HEALPIX_INCLUDE="$(printf '%s\n' "$HEALPIX_INC_FLAGS" | tr ' ' '\n' | sed -n 's/^-I//p' | paste -sd';' -)"
-          if [ -n "$HEALPIX_MOD" ]; then
-            HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${HEALPIX_MOD}"
-          fi
+          if [ -n "$HEALPIX_MOD" ]; then HEALPIX_INCLUDE="${HEALPIX_INCLUDE};${HEALPIX_MOD}"; fi
           mkdir -p "$SRC/build"
           cd "$SRC/build"
           FC=gfortran CC=gcc cmake .. -DCMAKE_BUILD_TYPE=Release \
@@ -85,24 +71,45 @@ jobs:
             -DHEALPIX_INCLUDE="$HEALPIX_INCLUDE" \
             -DSHARPDIR="$HEALPIX_LIB"
           cmake --build . --parallel 2
-          mkdir -p "$RUNNER_TEMP/polspice-bin"
-          cp -r "$SRC/../bin/." "$RUNNER_TEMP/polspice-bin/"
-
-      - name: Verify executable and release identity
-        run: |
-          set -euo pipefail
           EXE="$(find "$RUNNER_TEMP/polspice" -type f -name spice -perm -111 | head -1)"
           test -n "$EXE"
-          "$EXE" -version
-          "$EXE" -usage
-          sha256sum "$EXE" | tee "$RUNNER_TEMP/polspice-binary.sha256"
+          mkdir -p "$RUNNER_TEMP/polspice-bin"
           cp "$EXE" "$RUNNER_TEMP/polspice-bin/spice"
-          cp "$RUNNER_TEMP/polspice-source.sha256" "$RUNNER_TEMP/polspice-bin/"
-          cp "$RUNNER_TEMP/polspice-binary.sha256" "$RUNNER_TEMP/polspice-bin/"
+          cp "$RUNNER_TEMP/source.sha256" "$RUNNER_TEMP/polspice-bin/"
+          cp "$RUNNER_TEMP/source-url.txt" "$RUNNER_TEMP/polspice-bin/"
           cp "$RUNNER_TEMP/dependency-versions.txt" "$RUNNER_TEMP/polspice-bin/"
-      - name: Upload official build and provenance
+          sha256sum "$EXE" | tee "$RUNNER_TEMP/polspice-bin/binary.sha256"
+          "$EXE" -version | tee "$RUNNER_TEMP/polspice-bin/version.txt"
+          "$EXE" -help > "$RUNNER_TEMP/polspice-bin/help.txt" 2>&1 || true
+
+      - name: Install Python analysis dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy astropy healpy
+
+      - name: Verify WMAP input checksums
+        working-directory: data/cmb/wmap_dr5
+        run: sha256sum --check SHA256SUMS
+
+      - name: Run deterministic synthetic and WMAP paired validation
+        run: |
+          set -euo pipefail
+          python research/cmb-anomaly/run_polspice_validation.py \
+            --executable "$RUNNER_TEMP/polspice-bin/spice" \
+            --wmap-map data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits \
+            --wmap-mask data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits \
+            --output-dir artifacts/official-polspice-validation \
+            --seed 20261213 --lmax 100 --internal-lmax 383
+
+      - name: Add build provenance to validation artifact
+        run: |
+          cp "$RUNNER_TEMP/polspice-bin/"* artifacts/official-polspice-validation/
+          cp "$RUNNER_TEMP/source.sha256" artifacts/official-polspice-validation/
+          cp "$RUNNER_TEMP/dependency-versions.txt" artifacts/official-polspice-validation/
+
+      - name: Upload official binary provenance and numerical comparison
         uses: actions/upload-artifact@v4
         with:
-          name: official-polspice-v03-08-03-build
-          path: ${{ runner.temp }}/polspice-bin/
-          retention-days: 30
+          name: official-polspice-v03-08-03-validation
+          path: artifacts/official-polspice-validation/
+          retention-days: 90
