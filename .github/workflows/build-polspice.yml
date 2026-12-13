@@ -79,7 +79,7 @@ jobs:
           cp "$RUNNER_TEMP/source-url.txt" "$RUNNER_TEMP/polspice-bin/"
           cp "$RUNNER_TEMP/dependency-versions.txt" "$RUNNER_TEMP/polspice-bin/"
           sha256sum "$EXE" | tee "$RUNNER_TEMP/polspice-bin/binary.sha256"
-          "$EXE" -version | tee "$RUNNER_TEMP/polspice-bin/version.txt"
+          "$EXE" -about | tee "$RUNNER_TEMP/polspice-bin/version.txt"
           "$EXE" -help > "$RUNNER_TEMP/polspice-bin/help.txt" 2>&1 || true
 
       - name: Install Python analysis dependencies
