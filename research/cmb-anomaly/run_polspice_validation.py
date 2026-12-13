@@ -77,12 +77,14 @@ def compare_case(name: str, map_values: np.ndarray, mask: np.ndarray,
     scalar = SCALAR.estimate_scalar_cut_sky(cleaned, mask, lmax=lmax,
                                              internal_lmax=internal_lmax)
     spice_dir = case_dir / "official_polspice"
+    # Keep the runner's stdout/stderr attached to the Actions log so a
+    # PolSpice runtime failure exposes its actual diagnostic.
     subprocess.run([
         sys.executable, str(HERE / "polspice_runner.py"),
         "--executable", str(spice), "--map", str(map_path),
         "--mask", str(mask_path), "--output-dir", str(spice_dir),
         "--nlmax", str(internal_lmax),
-    ], check=True, capture_output=True, text=True)
+    ], check=True, text=True)
 
     cl_table = load_numeric_table(spice_dir / "polspice_cl.txt", 2)
     cor_table = load_numeric_table(spice_dir / "polspice_correlation.txt", 3)
