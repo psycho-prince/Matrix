@@ -128,3 +128,43 @@ The previous WMAP values (1170.4273 and 1294.3087 microkelvin^4) predate this co
 A further comparison audit found that the scalar adapter's reconstructed output spectrum retained numerical ell=0 and ell=1 coefficients, while the NaMaster reconstruction explicitly populated only ell=2 through ell=lmax. The scalar adapter now sets its output spectrum's first two coefficients to zero before reconstructing xi and integrating S_1/2. A regression assertion verifies both coefficients are exactly zero and that the reported statistic is computed from the resulting output spectrum.
 
 This makes the multipole support consistent at the level of the reconstructed spectrum (ell=2..lmax); it does not make the scalar correlation estimator and NaMaster MASTER estimator equivalent. The corrected WMAP workflow must finish before any new value is reported. The earlier corrected-but-pre-monopole-exclusion scalar value is also superseded.
+
+
+## 12. Corrected WMAP run and current result (2026-12-13 amendment)
+
+This section supersedes the earlier statements in Sections 7, 8, 10 and 11 that say the corrected WMAP run is pending or that 1170.4273 microkelvin^4 is the primary result.
+
+The latest successful WMAP preparation run used the current scalar adapter source, including both audit fixes:
+- Workflow run: https://github.com/psycho-prince/Matrix/actions/runs/48957958338
+- Commit: `c953184bdcf0a3554ad9cae92e756a40d58db79e`
+- Artifact: `wmap-v-kq75-provisional`, artifact ID `16609299212`
+- Artifact SHA-256: `92dc51d2c0594821fa5b017910bf4ae6b057e6cc37f8abc3f5fc7356601a613d`
+- Primary experimental scalar result: `1281.773968037779 microkelvin^4`, using output multipoles ell=2..100.
+- Internal-lmax integral `1170.4272537776637 microkelvin^4` is diagnostic only, not the primary statistic.
+- NaMaster spin-0 unit-width-bandpower result: `1294.3086670729501 microkelvin^4`.
+
+The scalar value differs from the preselected Copi et al. (2015) Table 1 benchmark of 1281.8 microkelvin^4 by approximately -0.00203%. This numerical closeness is **not** proof of estimator equivalence or successful reproduction. No estimator may be selected or tuned based on closeness to the published target. No p-value or anomaly significance is claimed.
+
+The scalar test suite passed in workflow run https://github.com/psycho-prince/Matrix/actions/runs/48957972181 (commit `8f4a89eed783a1a9d0aa38d98ded7299440a6dcc`).
+
+## 13. Python wrapper review and integration decision
+
+The suggested `zonca/python_spice` repository was inspected:
+https://github.com/zonca/python_spice
+
+It is an archived, GPL-3.0 Python wrapper last pushed in 2013. It shells out to an external `spice` executable; it does not contain or build PolSpice. Its source uses Python-2-era constructs such as `kwargs.has_key()` and `iteritems()`, and its defaults enable polarization and set `dry=YES`. The official PolSpice v03-08-03 README defines `dry=YES` as permissive reading of partly corrupted FITS headers, not as a dry-run mode. Therefore, adopting its defaults would be unsafe for this controlled temperature-only analysis.
+
+Matrix now has a small modern driver at `research/cmb-anomaly/polspice_runner.py`. It writes an explicit parameter file, invokes the external executable in an isolated output directory, requests temperature-only output, enables the matched retained-sky monopole/dipole subtraction, disables apodization/beam/pixel corrections, sets `dry=NO`, and records executable/input/output SHA-256 hashes plus the exact command and settings in a manifest. It deliberately does not pretend to parse or validate the scientific outputs yet.
+
+Unit tests for the parameter contract are in `tests/test_polspice_runner.py` and are included in scalar-estimator CI. The official executable is still required; the runner is not a substitute for it.
+
+## 14. Current validation gate
+
+The remaining scientific gate is unchanged:
+1. Obtain and build authentic official PolSpice v03-08-03.
+2. Run the new driver on the exact same deterministic synthetic HEALPix map and binary mask used by the scalar adapter.
+3. Parse and compare the official and experimental C_ell and xi(theta) outputs, including ell=2..100 S_1/2.
+4. Only after the controlled comparison passes, run the official executable on WMAP and compare to the preselected published benchmark.
+5. Do not calculate significance until those estimator and WMAP reproduction gates pass.
+
+The latest official-source build attempt failed before compilation because all configured official IAP download endpoints timed out. No official binary, official comparison, or WMAP PolSpice result exists yet.
