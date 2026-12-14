@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import healpy as hp
 import numpy as np
-from numpy.polynomial.legendre import leggauss, legval
+from numpy.polynomial.legendre import leggauss, legval, legvander
 
 
 def eval_legendre(ell: int, mu: np.ndarray) -> np.ndarray:
@@ -21,29 +22,58 @@ def eval_legendre(ell: int, mu: np.ndarray) -> np.ndarray:
     return legval(mu, coeff)
 
 
+@lru_cache(maxsize=8)
+def _cached_leggauss(order: int) -> tuple[np.ndarray, np.ndarray]:
+    """Gauss-Legendre nodes and weights, cached per order.
+
+    leggauss is an eigendecomposition and costs ~0.14 s at order 2048. It
+    is called repeatedly with the same order inside one estimate, so the
+    result is cached.
+    """
+    nodes, weights = leggauss(order)
+    nodes.setflags(write=False)
+    weights.setflags(write=False)
+    return nodes, weights
+
+
+@lru_cache(maxsize=8)
+def _cached_legvander(mu_key: bytes, lmax: int) -> np.ndarray:
+    """Legendre Vandermonde matrix P_ell(mu), cached per grid and lmax."""
+    mu = np.frombuffer(mu_key, dtype=np.float64)
+    return legvander(mu, lmax)
+
+
+def legendre_basis(mu: np.ndarray, lmax: int) -> np.ndarray:
+    """Return the matrix M[i, ell] = P_ell(mu[i]) for ell = 0..lmax.
+
+    Evaluating the whole basis once and taking matrix products is far
+    faster than calling legval once per multipole, because legval rebuilds
+    the Legendre basis internally on every call.
+    """
+    mu = np.asarray(mu, dtype=np.float64)
+    return _cached_legvander(mu.tobytes(), int(lmax))
+
+
 def cl_to_xi(cl: np.ndarray, mu: np.ndarray) -> np.ndarray:
     cl = np.asarray(cl, dtype=np.float64)
     mu = np.asarray(mu, dtype=np.float64)
     if cl.ndim != 1 or not np.all(np.isfinite(cl)):
         raise ValueError("cl must be a finite one-dimensional array")
-    out = np.zeros_like(mu)
-    for ell, value in enumerate(cl):
-        out += (2.0 * ell + 1.0) * value * eval_legendre(ell, mu)
-    return out / (4.0 * np.pi)
+    basis = legendre_basis(mu, len(cl) - 1)
+    weights = (2.0 * np.arange(len(cl), dtype=np.float64) + 1.0) * cl
+    return (basis @ weights) / (4.0 * np.pi)
 
 
 def xi_to_cl(xi: np.ndarray, mu: np.ndarray, weights: np.ndarray, lmax: int) -> np.ndarray:
     xi, mu, weights = map(lambda x: np.asarray(x, dtype=np.float64), (xi, mu, weights))
     if xi.shape != mu.shape or mu.shape != weights.shape:
         raise ValueError("xi, mu and weights must have identical shapes")
-    return np.array([
-        2.0 * np.pi * np.sum(weights * xi * eval_legendre(ell, mu))
-        for ell in range(lmax + 1)
-    ])
+    basis = legendre_basis(mu, lmax)
+    return 2.0 * np.pi * (basis.T @ (weights * xi))
 
 
 def s12_from_xi_function(xi_function, order: int = 1024) -> float:
-    nodes, weights = leggauss(order)
+    nodes, weights = _cached_leggauss(order)
     mu = -1.0 + (nodes + 1.0) * 0.75
     values = np.asarray(xi_function(mu), dtype=np.float64)
     if values.shape != mu.shape or not np.all(np.isfinite(values)):
@@ -137,7 +167,7 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
 
     map_cl = hp.anafast(temp * mask, lmax=internal_lmax, iter=0, pol=False)
     mask_cl = hp.anafast(mask, lmax=internal_lmax, iter=0, pol=False)
-    mu, weights = leggauss(order)
+    mu, weights = _cached_leggauss(order)
     xi = scalar_mask_corrected_xi(map_cl, mask_cl, mu)
     cut_cl = xi_to_cl(xi, mu, weights, lmax)
     # The statistic is defined from anisotropy multipoles only. Explicitly
