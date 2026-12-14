@@ -79,6 +79,17 @@ def run_polspice(executable: Path, map_path: Path, mask_path: Path,
             f"stderr:\n{completed.stderr}\n"
             f"parameter file: {option_file}"
         )
+    # PolSpice reports a missing HEALPIX data directory with a bare Fortran
+    # STOP, which exits with status 0 while writing no output files. Detect
+    # that silent abort explicitly instead of failing later on a missing file.
+    combined_output = completed.stdout + completed.stderr
+    if "Failed to find Healpix directory" in combined_output:
+        raise RuntimeError(
+            "PolSpice aborted before analysis: HEALPIXDATA is not set or does "
+            "not exist. Set HEALPIXDATA to a readable directory.\n"
+            f"stdout:\n{completed.stdout}\n"
+            f"stderr:\n{completed.stderr}"
+        )
     cl_file = output_dir / "polspice_cl.txt"
     cor_file = output_dir / "polspice_correlation.txt"
     if not cl_file.is_file() or not cor_file.is_file():

@@ -19,6 +19,13 @@ jobs:
   build-and-validate:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    env:
+      # PolSpice's init_system aborts with "Failed to find Healpix directory.
+      # Abort" unless HEALPIXDATA or HEALPIX is set. It does so via a bare
+      # Fortran STOP, which exits with status 0 while producing no output
+      # files, so a missing value here is silent. It must be exported for the
+      # entire job, not just the build step.
+      HEALPIXDATA: ${{ runner.temp }}/healpix-data
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,6 +80,10 @@ jobs:
           echo "HEALPIX_ROOT=$HEALPIX_ROOT" >> "$GITHUB_ENV"
           echo "HEALPIX_MODDIR=$MODDIR" >> "$GITHUB_ENV"
           echo "HEALPIX_LIBDIR=$HEALPIX_ROOT/lib" >> "$GITHUB_ENV"
+          # HEALPIXDATA must exist and be readable, otherwise PolSpice aborts
+          # before doing any work (and exits 0 without writing outputs).
+          mkdir -p "$HEALPIXDATA"
+          ls -ld "$HEALPIXDATA"
           echo "HEALPix root: $HEALPIX_ROOT"
           echo "HEALPix module directory: $MODDIR"
           find "$HEALPIX_ROOT" -type f \( -name '*.mod' -o -name 'lib*.a' -o -name 'lib*.so' \) -print | sort
