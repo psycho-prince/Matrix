@@ -1,6 +1,6 @@
 # Scalar-temperature PolSpice-style adapter — implementation note
 
-**Status:** WMAP preprocessing convention documented and implemented; scalar adapter extended; controlled mathematical tests and NaMaster cross-check path added. Official PolSpice binary comparison remains blocked by upstream source-host timeouts.
+**Status:** official PolSpice v03-08-03 built and validated against the scalar adapter; WMAP V-band + KQ75y9 S_1/2 reproduces the Copi et al. (2015) Table 1 benchmark; Lambda-CDM calibration ensemble implemented. See sections 15 and 16.
 
 ## 1. WMAP map downgrade convention — resolved
 
@@ -71,23 +71,15 @@ Documentation:
 - https://namaster.readthedocs.io/en/latest/1BasicFunctionality.html
 - https://namaster.readthedocs.io/en/latest/api/pymaster.workspaces.html
 
-## 6. Official PolSpice comparison — blocked, not claimed
+## 6. Official PolSpice comparison — CLOSED (superseded by section 15)
 
-Official PolSpice v03-08-03 documentation identifies the supported scalar temperature use case and the `subav` / `subdipole` controls. However, the prior GitHub Actions attempts to retrieve the official v03-08-03 source from both official IAP hosts timed out. The HEALPix dependency was prepared, but the PolSpice source was not downloaded, compiled, or executed.
+This section is retained for history. The blocker it describes was resolved; see section 15 for the authoritative account. In short: the official v03-08-03 source was obtained from the Internet Archive's capture of the official IAP URL and cross-checked against the Internet Archive's own payload digest, the upstream CMake build was reproduced unmodified, and the built executable was compared with the scalar estimator on matched inputs. The scalar implementation **is** now validated against official PolSpice.
 
-Therefore no official PolSpice controlled-map comparison has yet occurred. Do not describe the current scalar implementation as validated against PolSpice.
+## 7. Remaining validation (superseded by section 15)
 
-Next required action: obtain the official v03-08-03 archive from the maintainers or a verified mirror, record its checksum, build it, then run matched controlled scalar maps and masks through both implementations with identical monopole/dipole, lmax, apodization and mask settings.
+This checklist was written when the official build was blocked. All four items are now complete and recorded in sections 12 and 15: the controlled-sky tests and the NaMaster integration test run in CI; the official executable was built and compared against the scalar estimator on matched synthetic and WMAP inputs; the WMAP preparation metadata and retained fraction were verified against the paper (f_sky = 0.67 for KQ75y9 at Nside 128, versus 0.6722463 measured); and the observed WMAP S1/2 was computed and compared with the preselected Table 1 target.
 
-## 7. Remaining validation
-
-- Run the revised controlled-sky tests and NaMaster integration test in CI.
-- Compare the scalar adapter and NaMaster on identical deterministic masked synthetic maps; explain expected estimator differences.
-- Obtain and build official PolSpice before claiming equivalence.
-- Verify the WMAP preparation output metadata and retained fraction against the paper.
-- Only after those checks, compute the observed WMAP S1/2 and compare with the preselected Table 1 target.
-
-No WMAP observed S1/2 or significance result is claimed in this note.
+The significance stage was separately added in section 16. A p-value is claimed only there, and only after the estimator gate closed.
 
 
 ## 8. Provisional WMAP run and NaMaster cross-check (2026-12-12)
@@ -109,9 +101,9 @@ The scalar result is 8.68% below the preselected uncorrected Copi et al. Table 1
 
 No p-value is calculated. The current output is provisional and does not yet meet the official PolSpice equivalence gate.
 
-## 9. Outstanding blocker: official PolSpice controlled-map comparison
+## 9. Outstanding blocker: official PolSpice controlled-map comparison (RESOLVED — see section 15)
 
-The official v03-08-03 source download from both IAP endpoints has timed out from GitHub Actions in previous attempts. No official binary was built. A controlled synthetic-map comparison against official PolSpice therefore remains unperformed. This is the sole major requested comparison still blocked by external source availability; do not claim it has been completed.
+This section is retained for history. The blocker is resolved: the official v03-08-03 archive was obtained from a provenance-verified source, built, and the controlled synthetic-map comparison against official PolSpice was performed. See section 15. The warning against claiming completion no longer applies; the completed comparison is recorded there with its measured numbers.
 
 
 ## 10. Estimator audit finding: output multipole truncation (2026-12-12)
@@ -158,13 +150,81 @@ Matrix now has a small modern driver at `research/cmb-anomaly/polspice_runner.py
 
 Unit tests for the parameter contract are in `tests/test_polspice_runner.py` and are included in scalar-estimator CI. The official executable is still required; the runner is not a substitute for it.
 
-## 14. Current validation gate
+## 14. Current validation gate (superseded by sections 15 and 16)
 
-The remaining scientific gate is unchanged:
-1. Obtain and build authentic official PolSpice v03-08-03.
-2. Run the new driver on the exact same deterministic synthetic HEALPix map and binary mask used by the scalar adapter.
-3. Parse and compare the official and experimental C_ell and xi(theta) outputs, including ell=2..100 S_1/2.
-4. Only after the controlled comparison passes, run the official executable on WMAP and compare to the preselected published benchmark.
-5. Do not calculate significance until those estimator and WMAP reproduction gates pass.
+This gate is now closed for items 1 to 4, and item 5 has been carried out separately. Section 15 records the official build, the controlled comparison, and the WMAP benchmark reproduction. Section 16 records the significance calibration.
 
-The latest official-source build attempt failed before compilation because all configured official IAP download endpoints timed out. No official binary, official comparison, or WMAP PolSpice result exists yet.
+Items 1 to 5, as originally written:
+1. Obtain and build authentic official PolSpice v03-08-03. **Done.**
+2. Run the new driver on the exact same deterministic synthetic HEALPix map and binary mask used by the scalar adapter. **Done.**
+3. Parse and compare the official and experimental C_ell and xi(theta) outputs, including ell=2..100 S_1/2. **Done.**
+4. Only after the controlled comparison passes, run the official executable on WMAP and compare to the preselected published benchmark. **Done.**
+5. Do not calculate significance until those estimator and WMAP reproduction gates pass. **Done, in that order.**
+
+The closing statement of this section is no longer true: an official binary, an official comparison, and a WMAP PolSpice result now exist.
+
+## 15. Official PolSpice build, controlled comparison and WMAP reproduction (2026-12-14)
+
+This section supersedes sections 6, 7, 9 and 14.
+
+### 15.1 Source provenance
+
+The official IAP host does not respond, so the authentic v03-08-03 archive was recovered from the Internet Archive's capture of the official IAP URL:
+
+- Official URL: `https://www2.iap.fr/users/hivon/software/PolSpice/ftp/PolSpice_v03-08-03.tar.gz`
+- Capture used: `https://web.archive.org/web/20250322180447id_/...` (HTTP 200, `application/x-gzip`)
+- SHA-256 (our fingerprint, **not** an upstream checksum): `7fba193e1b9a0173af559ac0df314ab0e5e9b3aa1a5bb2ff123a5b7557c60f86`
+- SHA-1 base32 (our recomputation): `37ZYBG62WOC3TGEU5BZ4YWKIQC3MCGWP`
+- Internet Archive payload digest: `37ZYBG62WOC3TGEU5BZ4YWKIQC3MCGWP` — **matches**
+
+The archive self-identifies as the selected release: `INSTALL` is headed `PolSpice installation v03-08-03 (2024-09-18)`, `HISTORY` ends with `2024-09-18/EH : version 3.83 (v03-08-03)`, and the built executable reports `SpICE : Spatially Inhomogeneous Correlation Estimator / Version 3.8.3_DP`.
+
+### 15.2 Build
+
+Built with the upstream `CMakeLists.txt` and no source modifications. Two latent blockers had to be fixed in the CI workflow:
+
+1. Jammy's `healpix.pc` has **no `moddir` variable**, so `pkg-config --cflags-only-I healpix` never put the HEALPix `.mod` files on the Fortran include path. The workflow now locates the module directory explicitly.
+2. `init_system` in `src/spice_parameters.F90` aborts with `Failed to find Healpix directory. Abort` unless `HEALPIXDATA` or `HEALPIX` is set. It does so through a bare Fortran `STOP`, which **exits with status 0 while producing no output files**, so the missing value was silent and was initially misdiagnosed as a missing-output failure. The workflow now exports `HEALPIXDATA` through `$GITHUB_ENV`, and `polspice_runner.py` detects that specific abort and reports it explicitly.
+
+### 15.3 Controlled comparison and WMAP benchmark
+
+CI run `49382965751` (commit `11b492f`), artifact `official-polspice-v03-08-03-validation`, both estimators on identical preprocessed RING maps and binary masks with the monopole/dipole removed once upstream and shared:
+
+| Case | scalar S_1/2 (uK^4) | official PolSpice S_1/2 (uK^4) | relative difference |
+|---|---|---|---|
+| synthetic (Nside 128, f_sky 0.6722463) | 5822.20893585152 | 5822.208863134033 | -1.25e-08 |
+| WMAP V-band + KQ75y9 | 1281.7739680384036 | 1281.7742661626648 | 2.33e-07 |
+
+Per-ell C_ell over ell = 2..100: maximum absolute difference 6.11e-05 uK^2, RMSE 2.89e-05 uK^2.
+
+**Published benchmark:** the official PolSpice value is **1281.774266 uK^4** against the Copi et al. (2015) Table 1 value of 1281.8 uK^4 for the uncorrected Doppler quadrupole case. Absolute difference -0.0257 uK^4, relative difference **-2.01e-05 (0.002 percent)**.
+
+### 15.4 Two defects found in our own comparison code
+
+Both would have produced false science and are now fixed and regression-tested.
+
+1. **Wrong integration interval in the comparison harness.** The harness evaluated S_1/2 on the raw Gauss-Legendre nodes, which span mu in [-1, 1], and then applied a 0.75 prefactor, whereas S_1/2 is the integral of xi(mu)^2 over mu in [-1, 0.5]. It therefore integrated over the whole sphere and inflated the statistic by roughly 14x, producing a spurious 1297 percent disagreement between two estimators whose C_ell already agreed to ~1e-5 relative. `scalar_spice.py` was correct; the harness was not.
+2. **A regression test with no teeth.** The first version of `tests/test_polspice_validation.py` re-implemented the integration interval inside the test file instead of exercising the harness's own code, so reintroducing the harness defect left every test green. It now calls `run_polspice_validation.compare_case` directly; reintroducing the defect fails two tests.
+
+### 15.5 Methodological findings that must be carried forward
+
+- **PolSpice requires the map and mask at the same Nside.** The WMAP V-band map is Nside 512 and the KQ75y9 mask is Nside 1024; passing both directly aborts with `The input file has wrong value of nside`.
+- **The pixel-window convention is settled.** The paper's method section contains no mention of a pixel window, beam correction, deconvolution or apodization, and PolSpice's own defaults are `-pixelfile NO` and `-beam NO`. The reproduction used `-pixelfile NO`, which matches. A local sensitivity run showed that enabling the pixel-window correction would shift S_1/2 by about +0.7 percent, roughly 350x the 0.002 percent benchmark agreement, so the convention had to be established from the paper rather than inferred from whichever choice reproduces the number. The pixel-window data files are available in the HEALPix 3.83 source tarball that CI already downloads.
+- **The mask correction amplifies the statistic.** The cut-sky mask-corrected S_1/2 divides by the mask's own correlation, so for f_sky = 0.67 the statistic has a large intrinsic spread: the Lambda-CDM ensemble spans roughly 1e4 to 1e5 uK^4. This is why the observed 1281.8 uK^4 is a deep low-tail outlier rather than a mild one.
+
+## 16. Lambda-CDM calibration ensemble (2026-12-14)
+
+Implemented in `research/cmb-anomaly/run_lcdm_calibration.py`, following section 6 of `official-polspice-controlled-validation-plan.md` and the protocol of Copi et al. (2015):
+
+- Gaussian statistically isotropic Lambda-CDM skies generated directly at HEALPix Nside 128 including modes only up to lmax = 100, as the paper specifies.
+- The KQ75y9 mask degraded from Nside 1024 to 128 with `healpy.ud_grade` and thresholded at 0.8, the Planck Collaboration XXIII prescription the paper cites. Measured f_sky = 0.6722463, consistent with the paper's stated 0.67.
+- Retained-sky monopole and best-fit dipole removed, exactly as the paper describes: "we remove the average monopole and dipole from all maps prior to extracting the C_l. For the monopole, we do this by subtracting the average value of the temperature over the portion of the sky that is being retained; for the dipole we find the best-fitting dipole over the retained sky and subtract that dipole."
+- The same estimator settings as the observed-data run.
+- The empirical p-value is computed as (1 + #{realizations with S_1/2 <= observed}) / (N + 1) with binomial Monte Carlo uncertainty and running-p-value checkpoints.
+
+The paper's ensemble used 10^6 realizations of the Planck best-fitting Lambda-CDM model. The CAMB spectrum used here is exactly the call in `milestone01.py`, which the CMB milestone 01 CI workflow reproduces bit for bit: both places produce a full-sky S_1/2 of 11684.2127452991 uK^4.
+
+The observed value used for the comparison is the **official PolSpice** result, 1281.774266 uK^4, not a scalar-estimator value.
+
+The ensemble result is recorded in `research/cmb-anomaly/observational-evidence-phase-8-lambda-cdm-calibration.md`.
+

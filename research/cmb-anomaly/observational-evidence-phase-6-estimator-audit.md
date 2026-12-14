@@ -1,7 +1,7 @@
 # CMB observational evidence — Phase 6 estimator implementation audit
 
-**Status:** source-code inspection completed; no CMB statistic calculated.
-**Decision:** do not use the NASA LAMBDA Python port as the production estimator yet. Establish the official upstream PolSpice build and validate it independently before running the observed WMAP map.
+**Status:** source-code inspection completed; the decision it recorded has been carried out and superseded. Official PolSpice v03-08-03 is now built and validated against the scalar adapter, and the WMAP V-band + KQ75y9 statistic has been computed with it. See phase 7 (provenance and estimator build gate) and phase 8 (Lambda-CDM calibration).
+**Decision (historical, now executed):** do not use the NASA LAMBDA Python port as the production estimator; establish the official upstream PolSpice build and validate it independently before running the observed WMAP map. **Both steps are now done.** The production estimator is the upstream PolSpice v03-08-03 executable, built from a provenance-verified archive; the scalar adapter is retained as a cross-check that agrees with it to 2.3e-07 relative on the WMAP case.
 
 ## 1. Published numerical target
 
