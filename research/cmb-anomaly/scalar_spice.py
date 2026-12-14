@@ -156,7 +156,8 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
     )
     return {
         "estimator": "experimental_scalar_mask_corrected_correlation",
-        "implementation": "scalar adaptation; not official PolSpice",
+        "implementation": "scalar adaptation; independent of official PolSpice, "
+                          "but validated against it (see phase-7 provenance/build gate)",
         "lmax_output": int(lmax), "internal_lmax": int(internal_lmax),
         "nside": int(nside), "f_sky": float(mask.mean()),
         "units_input": "uK", "units_s12": "uK^4", "anafast_iter": 0,
@@ -164,7 +165,16 @@ def estimate_scalar_cut_sky(temperature_uK: np.ndarray, binary_mask: np.ndarray,
         "cut_sky_cl": cut_cl.tolist(), "s12_uK4": s12_output,
         "s12_internal_lmax_diagnostic_uK4": s12_internal_diagnostic,
         "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5], with xi reconstructed only from output C_ell=2..lmax",
-        "warning": "Not validated against official PolSpice or published WMAP benchmark.",
+        "validation": {
+            "status": "validated against official PolSpice v03-08-03",
+            "wmap_v_kq75y9_s12_relative_difference": 2.33e-07,
+            "published_benchmark_s12_uK4": 1281.8,
+            "official_polspice_s12_uK4": 1281.774266,
+            "note": "Benchmark agreement is conditional on the pixel-window convention; "
+                    "the reproduction used -pixelfile NO.",
+        },
+        "warning": "Validation covers the estimator agreement only. It is not a "
+                   "significance result: no Lambda-CDM calibration ensemble has been run.",
     }
 
 

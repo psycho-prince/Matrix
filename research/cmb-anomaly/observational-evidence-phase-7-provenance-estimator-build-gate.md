@@ -126,5 +126,35 @@ Note that the direct correlation-function comparison in the report still shows a
 - The **statistical calibration** of S_{1/2} has not been performed: no Lambda-CDM simulation ensemble has been run, so no empirical p-value follows from this phase.
 - **Planck** has not been analysed; the WMAP result is a single data product.
 - The **DQ-correction status** of the acquired WMAP map is still unresolved (section 1). The benchmark reproduced here is the uncorrected case, which matches Table 1 of Copi et al. (2015) to 0.002 percent, but that numerical agreement does not by itself establish the map's processing lineage.
-- The **pixel-window correction** path was not exercised (section 6.3).
+- The **pixel-window correction** path has now been exercised locally and is no longer blocked; see section 9. It must still be decided whether the science-grade run applies it, because it shifts S_{1/2} by a larger amount than the benchmark agreement itself.
 - No **physical interpretation** follows. The benchmark reproduction is a methodological result.
+
+## 9. Pixel-window correction: now unblocked, and consequential
+
+### 9.1 The data files are already available
+
+Ubuntu's `libhealpix-dev` package ships no pixel-window data, but the **HEALPix 3.83 source tarball that CI already downloads contains them** at `Healpix_3.83/data/pixel_window_n*.fits` (nside 2 through 8192). No new dependency or new download is required; the CI HEALPix build step already has this tree.
+
+### 9.2 An upstream path-construction quirk must be worked around
+
+PolSpice's `get_pixwin_filename` concatenates the data directory and the file name **without a path separator**. `init_system` in `src/spice_parameters.F90` appends a trailing `/` only on the `HEALPIX` fallback path (line 255) and for the hardcoded default directories (line 278); when `HEALPIXDATA` is read directly from the environment (line 249) no separator is added. Consequently:
+
+- `HEALPIXDATA=/path/to/data`  -> tries `/path/to/datapixel_window_n0512.fits` and fails.
+- `HEALPIXDATA=/path/to/data/` -> works.
+- `HEALPIX=/path/to/Healpix_3.83` -> upstream derives `/path/to/Healpix_3.83/data/` and works.
+
+The `HEALPIX` route is the upstream-intended one and is preferred. Both working routes were verified to produce **bit-identical** C_l output.
+
+### 9.3 The correction is larger than the benchmark agreement
+
+A local run at the science resolution (nside 128, KQ75y9 mask degraded and thresholded at 0.8, f_sky 0.6722463) gives:
+
+| Pixel window | S_{1/2} |
+|---|---|
+| disabled (`-pixelfile NO`) | 110.454509 uK^4 |
+| enabled (`-pixelfile YES`) | 111.222023 uK^4 |
+| difference | **+0.767514 uK^4 (+0.695 percent)** |
+
+**This is not a science result** and must not be quoted as one: the run used the raw map in mK without the upstream retained-sky monopole/dipole preprocessing, so its absolute value is not comparable to the 1281.8 uK^4 benchmark. It is a sensitivity measurement, and its significance is the point: **the pixel-window choice shifts S_{1/2} by ~0.7 percent, which is roughly 350x larger than the 0.002 percent agreement with the published benchmark.**
+
+The consequence for the protocol is direct. The 0.002 percent benchmark reproduction was obtained with `-pixelfile NO`. Whether the published Copi et al. (2015) value applies a pixel-window correction is a property of their pipeline that must be established from the paper and its code, not inferred from whichever choice reproduces the number. If their value included the correction, the current 1281.774266 uK^4 would need re-deriving with `-pixelfile YES`, and the agreement would be re-checked on that basis. Until that is settled, the benchmark agreement must be described as conditional on the pixel-window convention.
