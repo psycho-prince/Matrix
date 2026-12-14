@@ -9,6 +9,7 @@ on:
       - research/cmb-anomaly/polspice_runner.py
       - research/cmb-anomaly/run_polspice_validation.py
       - research/cmb-anomaly/scalar_spice.py
+      - tests/test_polspice_validation.py
       - data/cmb/wmap_dr5/**
   workflow_dispatch:
 
@@ -153,6 +154,18 @@ jobs:
       - name: Verify WMAP input checksums
         working-directory: data/cmb/wmap_dr5
         run: sha256sum --check SHA256SUMS
+
+      - name: Verify official PolSpice reproduces the scalar estimator
+        # Regression gate for the S_1/2 integration interval. The paired
+        # validation below recomputes S_1/2 from each estimator's C_l, so a
+        # wrong integration range would show up as a large disagreement
+        # between two estimators that must agree.
+        run: |
+          set -euo pipefail
+          export POLSPICE_EXE="$RUNNER_TEMP/polspice-bin/spice"
+          export LD_LIBRARY_PATH="$HEALPIX_LIBDIR:${LD_LIBRARY_PATH:-}"
+          ldd "$POLSPICE_EXE" | grep -E 'libhealpix|libsharp|libcfitsio' || true
+          python -m pytest tests/test_polspice_validation.py -v
 
       - name: Run deterministic synthetic and WMAP paired validation
         run: |

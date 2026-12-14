@@ -96,9 +96,15 @@ def compare_case(name: str, map_values: np.ndarray, mask: np.ndarray,
     pol_cl_science = np.zeros(lmax + 1, dtype=np.float64)
     pol_cl_science[pol_ell[valid]] = pol_cl[valid]
 
+    # S_1/2 is the integral of xi(mu)^2 over mu in [-1, 0.5], i.e. angular
+    # separations above ~60 degrees. The Gauss-Legendre nodes must therefore
+    # be mapped onto that interval, exactly as scalar_spice.s12_from_xi_function
+    # does. Using the raw nodes over [-1, 1] with a 0.75 prefactor integrates
+    # over the full sphere and inflates the result.
     mu_nodes, mu_weights = leggauss(2048)
-    xi_pol_from_cl = SCALAR.cl_to_xi(pol_cl_science, mu_nodes)
-    xi_scalar_from_cl = SCALAR.cl_to_xi(np.asarray(scalar["cut_sky_cl"]), mu_nodes)
+    mu_s12 = -1.0 + (mu_nodes + 1.0) * 0.75
+    xi_pol_from_cl = SCALAR.cl_to_xi(pol_cl_science, mu_s12)
+    xi_scalar_from_cl = SCALAR.cl_to_xi(np.asarray(scalar["cut_sky_cl"]), mu_s12)
     s12_pol = float(0.75 * np.sum(mu_weights * xi_pol_from_cl**2))
     s12_scalar = float(scalar["s12_uK4"])
 
