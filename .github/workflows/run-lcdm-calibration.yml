@@ -1,0 +1,83 @@
+name: Lambda-CDM calibration ensemble for S_1/2
+
+on:
+  push:
+    branches:
+      - research/cmb-scalar-spice-adapter-01
+    paths:
+      - .github/workflows/run-lcdm-calibration.yml
+      - research/cmb-anomaly/run_lcdm_calibration.py
+      - research/cmb-anomaly/scalar_spice.py
+      - data/cmb/wmap_dr5/**
+  workflow_dispatch:
+    inputs:
+      realizations:
+        description: "Number of Lambda-CDM realizations"
+        required: false
+        default: "20000"
+
+permissions:
+  contents: read
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/cmb-scalar-spice-adapter-01
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: research/cmb-anomaly/requirements.txt
+
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy astropy healpy camb pytest
+
+      - name: Verify WMAP input checksums
+        working-directory: data/cmb/wmap_dr5
+        run: sha256sum --check SHA256SUMS
+
+      - name: Run Lambda-CDM calibration ensemble
+        run: |
+          mkdir -p artifacts
+          python research/cmb-anomaly/run_lcdm_calibration.py \
+            --mask data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits \
+            --observed-s12 1281.774266 \
+            --realizations "${{ github.event.inputs.realizations || '20000' }}" \
+            --seed 20261213 \
+            --chunk 2000 \
+            --checkpoints 2000,5000,10000,20000 \
+            --output artifacts/lcdm_calibration.json
+
+      - name: Summarise the empirical p-value
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/lcdm_calibration.json").read_text())
+          p = report["p_value"]
+          stats = report["s12_statistics"]
+          print(f"realizations        : {report['realizations']}")
+          print(f"f_sky              : {report['f_sky']:.7f}")
+          print(f"S_1/2 mean         : {stats['mean_uK4']:.1f} uK^4")
+          print(f"S_1/2 median       : {stats['percentiles_uK4']['p50']:.1f} uK^4")
+          print(f"observed S_1/2     : {report['observed_s12_uK4']:.6f} uK^4")
+          print(f"count <= observed  : {p['count_at_or_below_observed']}")
+          print(f"p                  : {p['p']:.6g}  ({p['p_in_percent']:.4f} %)")
+          print(f"binomial sigma(p)  : {p['binomial_sigma_p']:.3g}")
+          print(f"paper (Table 1)    : 0.101 %")
+          PY
+
+      - name: Upload calibration artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcdm-calibration-s12
+          path: artifacts/lcdm_calibration.json
+          retention-days: 90
