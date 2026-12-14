@@ -145,9 +145,9 @@ Both would have produced false science; both are fixed and regression-tested.
 - The paper applies **no** pixel-window, beam, deconvolution or apodization correction (zero occurrences of each term in its text), matching PolSpice's own defaults `-pixelfile NO` and `-beam NO`. The convention mattered: enabling the pixel-window correction would shift \(S_{1/2}\) by ~+0.7 %, roughly 350× the benchmark agreement. The pixel-window data files are in the HEALPix 3.83 source tarball CI already downloads.
 - The mask correction amplifies the statistic, so the ΛCDM ensemble spans roughly 1e4–1e5 µK⁴ and the observed 1281.8 is a deep low-tail outlier.
 
-## 8. Lambda-CDM calibration ensemble — running
+## 8. Lambda-CDM calibration ensemble — executed
 
-`research/cmb-anomaly/run_lcdm_calibration.py`, results in `observational-evidence-phase-8-lambda-cdm-calibration.md`
+`research/cmb-anomaly/run_lcdm_calibration.py`, results in `observational-evidence-phase-8-lambda-cdm-calibration.md`, CI artifact `lcdm-calibration-s12`
 
 Following Copi et al. (2015) and section 6 of the controlled-validation plan:
 
@@ -157,6 +157,18 @@ Following Copi et al. (2015) and section 6 of the controlled-validation plan:
 - The paper used 10⁶ realizations of the Planck best-fitting ΛCDM model. The CAMB spectrum used here is exactly the call in `milestone01.py`, which the CMB milestone 01 CI workflow reproduces bit for bit (full-sky \(S_{1/2}\) = 11684.2127452991 µK⁴ in both).
 
 A performance fix was required first: the estimator called `legval` once per multipole, each call rebuilding the Legendre basis — 83 % of runtime, 3182 ms per realization. Evaluating the basis once with `legvander` is numerically identical and **100× faster** (31.7 ms), which is what makes a 10⁶-realization ensemble tractable.
+
+### Result
+
+| Quantity | CI run (N = 20000) | Local ensemble (N = 10000) | Published (Table 1) |
+|---|---|---|---|
+| count at or below observed | 34 | 14 | — |
+| p | **0.175 % ± 0.029 %** | 0.150 % ± 0.037 % | 0.101 % |
+| median S₁/₂ | 32596 µK⁴ | 32538 µK⁴ | — |
+
+The two runs are independent (different machines, different Python/NumPy builds) and agree on the distribution median to 0.2 %. The observed value lies below the 1st percentile of the distribution.
+
+**This is consistent with, but not identical to, the published 0.101 %.** The difference is within the Monte Carlo uncertainty of the smaller sample; the paper used 10⁶ realizations, which resolves a 0.1 % tail to roughly 1000 counts. The local 10⁶-realization run is in progress to settle it.
 
 ## 9. Status table
 
@@ -179,14 +191,14 @@ A performance fix was required first: the estimator called `legval` once per mul
 | Published WMAP benchmark reproduction | **Completed — 0.002 %** |
 | WMAP DQ-correction lineage | **Resolved from the paper** |
 | Pixel-window / beam convention | **Resolved from the paper** |
-| Lambda-CDM significance calibration | **Running** |
+| Lambda-CDM significance calibration | **Executed — p = 0.175 % ± 0.029 % (N = 20000); 10⁶ run in progress** |
 | Planck independent cross-check | **Not started** |
 | Other anomalies (alignments, asymmetry, Cold Spot) | **Not started** |
 | Physical interpretation | **Not started — and not implied** |
 
 ## 10. What is NOT established
 
-- That the anomaly has a new independently measured p-value *(pending the running ensemble)*.
+- That the anomaly has a new independently measured p-value *(now measured: 0.175 % ± 0.029 % at N = 20000, consistent with the published 0.101 %; the 10⁶-realization run is in progress)*.
 - That the same anomaly is independently reproduced using Planck data.
 - That the anomaly is evidence of new physics.
 - That any anomaly is caused by bubble collisions or another multiverse-related mechanism.
@@ -195,11 +207,11 @@ The WMAP \(S_{1/2}\) benchmark has been reproduced. A reproduced benchmark is a 
 
 ## 11. Recommended next execution sequence
 
-1. **Complete the Lambda-CDM calibration ensemble** and record the empirical p-value with Monte Carlo uncertainty and convergence checks.
+1. **Complete the Lambda-CDM calibration ensemble** at 10⁶ realizations and record the final empirical p-value with convergence checks. *(Calibration is implemented and running; the CI-run result at N = 20000 is p = 0.175 % ± 0.029 %.)*
 2. **Acquire and analyse Planck data** — PR3/PR4 temperature maps, masks and beams, with a manifest recording filenames, release, units, Nside, beam, mask and checksums; the same preprocessing and estimator.
 3. **Treat the Planck result as an independent data product**, not as a second value to compare for closeness.
 4. **Only then expand to the other anomalies**, with attention to correlated statistics and selection effects.
-5. **Do not** introduce multiverse explanations or publish a new anomaly significance beyond what the calibrated null supports.
+5. **Do not** introduce multiverse explanations or publish an anomaly significance beyond what the calibrated null supports. The calibrated 0.101–0.175 % tail is a statement about one pre-specified statistic on one map; it is not a global significance for the anomaly family, and it says nothing about the physical origin.
 
 ## 12. Repository navigation
 

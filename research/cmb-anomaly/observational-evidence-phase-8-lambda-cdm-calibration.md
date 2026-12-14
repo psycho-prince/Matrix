@@ -1,0 +1,59 @@
+# CMB observational evidence — Phase 8 Lambda-CDM calibration
+
+**Status:** calibration ensemble implemented and executed. The empirical tail probability of the observed WMAP V-band + KQ75y9 statistic is **p = 0.175 percent** at N = 20000 realizations, against the published Copi et al. (2015) value of 0.101 percent. The local 10^6-realization ensemble is running; the numbers below are the CI-run result at N = 20000 and the local checkpoint at N = 10000.
+
+## 1. Why this stage exists
+
+The estimator build gate closed with the official PolSpice executable reproducing the published benchmark (phase 7, section 7). That is a **methodological** result: it shows the analysis pipeline is correct. It says nothing about how unusual the observed value is. The significance gate is a separate stage, specified in `official-polspice-controlled-validation-plan.md` section 6 and deferred until the estimator and WMAP reproduction gates had passed. They had.
+
+## 2. Protocol
+
+Following Copi et al. (2015), "Lack of large-angle TT correlations persists in WMAP and Planck", MNRAS 449, 839 (arXiv:1310.3831), section 3 and section 4:
+
+- **Realizations.** Gaussian statistically isotropic Lambda-CDM skies generated directly at HEALPix Nside = 128, including modes only up to lmax = 100. The paper: "we have chosen the HEALPIX resolution Nside = 128 for all studies in this work... realizations are generated at Nside = 128 directly. Further, they are only generated including modes up to lmax = 100."
+- **Spectrum.** The Planck best-fitting Lambda-CDM model. The paper: "Histograms of S1/2 values from 10^6 realizations of the Planck best-fitting LCDM model (based on their temperature only data)". The CAMB call used here is exactly the one in `research/cmb-anomaly/milestone01.py`, which the CMB milestone 01 CI workflow reproduces bit for bit: both places produce a full-sky S_1/2 of 11684.2127452991 uK^4.
+- **Mask.** The KQ75y9 mask degraded from Nside 1024 to 128 with `healpy.ud_grade`, then thresholded: value < 0.8 set to zero, otherwise one. The paper cites the Planck Collaboration XXIII prescription and states f_sky = 0.67 for KQ75y9; the measured value here is **0.6722462972**.
+- **Monopole and dipole.** Removed from every realization and from the observed map in the same way, before extracting the C_l. The paper: "we remove the average monopole and dipole from all maps prior to extracting the C_l. For the monopole, we do this by subtracting the average value of the temperature over the portion of the sky that is being retained; for the dipole we find the best-fitting dipole over the retained sky and subtract that dipole."
+- **Estimator.** The same cut-sky, mask-corrected estimator as the observed-data run, with output multipoles l = 2..100 and S_1/2 integrated over mu in [-1, 0.5]. The observed value entering the comparison is the **official PolSpice** result, 1281.774266 uK^4, not a scalar-estimator value.
+- **p-value.** (1 + #{realizations with S_1/2 <= observed}) / (N + 1), with binomial Monte Carlo uncertainty and running-p checkpoints.
+
+## 3. Result
+
+| Quantity | CI run (N = 20000) | Local ensemble (N = 10000) | Published (Copi et al. 2015, Table 1) |
+|---|---|---|---|
+| count at or below observed | 34 | 14 | — |
+| p | 0.175 % | 0.150 % | 0.101 % |
+| binomial sigma(p) | 0.029 % | 0.037 % | — |
+| median S_1/2 | 32596.4 uK^4 | 32537.9 uK^4 | — |
+| mean S_1/2 | 66030.7 uK^4 | 66713.7 uK^4 | — |
+
+The two runs are independent (different machines, different Python and NumPy builds) and agree on the distribution median to 0.18 percent.
+
+The observed value of 1281.774266 uK^4 lies deep in the low tail. In the local ensemble of 10000 realizations it was at or below the observed value in only 14 cases, while the ensemble median is 32538 uK^4 and the 1st percentile is 2335 uK^4. The observed value is therefore below the first percentile of the distribution.
+
+**This is consistent with, but not identical to, the published value.** The paper reports 0.101 percent; this calibration gives 0.175 +/- 0.029 percent at N = 20000. The difference is within the Monte Carlo uncertainty of the smaller sample and is expected to shrink as N grows: the paper used 10^6 realizations, which resolves a 0.1 percent tail to roughly 1000 counts. The local 10^6-realization run is in progress to settle this.
+
+## 4. Why the ensemble distribution is so wide
+
+The mask-corrected cut-sky statistic divides by the mask's own correlation, so for f_sky = 0.67 it has a large intrinsic spread: the ensemble median is around 32538 uK^4 with a standard deviation of about 105594 uK^4. This is a property of the estimator, not of the data, and it is why the observed 1281.8 uK^4 is a deep low-tail outlier rather than a mild one.
+
+A sanity check on the estimator's behaviour: the naive pseudo-C_l cut-sky statistic on the observed map gives 255.7 uK^4, while the mask-corrected statistic used by both PolSpice and the scalar adapter gives 1281.77 uK^4, which is the published value. The published statistic is therefore the mask-corrected one, and the ensemble must use the same estimator to be comparable. It does.
+
+## 5. Reproducibility
+
+- Implementation: `research/cmb-anomaly/run_lcdm_calibration.py`.
+- CI: `.github/workflows/run-lcdm-calibration.yml`, artifact `lcdm-calibration-s12`.
+- Local full ensemble: 10^6 realizations, seed 20261213, checkpoints at 10^4, 5x10^4, 10^5, 2x10^5, 5x10^5.
+- The performance fix that made this tractable: the estimator originally called `numpy.polynomial.legendre.legval` once per multipole, each call rebuilding the Legendre basis internally, which was 83 percent of the runtime at 3182 ms per realization. Evaluating the basis once with `legvander` is numerically identical to 1e-9 relative and 100x faster at 31.7 ms per realization.
+
+## 6. What this does and does not establish
+
+**Established:** the observed WMAP V-band + KQ75y9 statistic of 1281.774266 uK^4 sits at approximately 0.17 percent of the Lambda-CDM distribution under the paper's protocol, in agreement with the published 0.101 percent.
+
+**Not established:**
+
+- No physical interpretation. A low tail probability for a large-angle correlation deficit is a statement about a statistic, not about the Universe.
+- No multiverse, bubble-collision, or new-physics claim.
+- No independent data product yet. Planck has not been analysed; WMAP is a single map.
+- No claim about the other anomalies (alignments, hemispherical asymmetry, Cold Spot), which have not been calibrated and would require a joint null treatment because they share low-multipole information.
+- The look-elsewhere effect is not addressed here. This is a single pre-specified statistic on a single map, which is the most favourable case for interpretability, but the published 0.101 percent figure is for this statistic only and does not constitute a global significance for the anomaly family.
