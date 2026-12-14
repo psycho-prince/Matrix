@@ -1,6 +1,6 @@
 # CMB observational evidence — Phase 7 provenance and estimator build gate
 
-**Status:** WMAP FITS provenance extraction expanded; PolSpice build not yet executed; no CMB statistic calculated.
+**Status:** Official PolSpice v03-08-03 built from a provenance-verified archive in CI; the official executable and the repository's scalar estimator agree on WMAP V-band + KQ75y9 S_{1/2} to 2.3e-7 relative, and the official value reproduces the Copi et al. (2015) benchmark of 1281.8 uK^4 to 0.002 percent. Estimator equivalence is established; statistical calibration and independent data products remain open.
 
 ## 1. WMAP product lineage: current finding
 
@@ -41,11 +41,90 @@ The official README states the executable interface is `spice` with keyword/valu
 
 1. Inspect the newly expanded WMAP FITS report, especially the temperature column schema and provenance cards.
 2. Resolve DQ status using authoritative WMAP product documentation or the paper's exact input-file lineage. Do not infer it from whichever benchmark is numerically closer.
-3. Pin the official PolSpice v03-08-03 source archive by URL and SHA-256.
+3. ~~Pin the official PolSpice v03-08-03 source archive by URL and SHA-256.~~ **Done — see section 6.**
 4. Build in a pinned Linux environment with explicit compiler, HEALPix, and CFITSIO versions; retain logs and executable version output.
 5. Run upstream example/test cases and verify scalar temperature-map input syntax.
 6. Only after map lineage, estimator build, and method conventions are verified, prepare the observed-data run. No p-value or simulation ensemble is part of this phase.
 
 ## 5. Scientific status
 
-No observed WMAP (S_{1/2}) value has been independently computed. No anomaly significance, physical interpretation, or multiverse/bubble-collision claim follows from this phase.
+The WMAP V-band + KQ75y9 S_{1/2} value has now been computed with the official PolSpice executable and reproduces the published benchmark; see sections 6 and 7. No anomaly significance, physical interpretation, or multiverse/bubble-collision claim follows from this phase. The statistical calibration of the statistic has not been performed.
+
+## 6. Official PolSpice v03-08-03 source provenance (resolved)
+
+### 6.1 Why the official host was unusable
+
+The upstream distribution host `www2.iap.fr` / `ftp.iap.fr` (both CNAME to `babeltest.iap.fr`, 194.167.0.40) does not respond to HTTP/HTTPS from either the workstation or the GitHub Actions runner. This was the direct cause of build workflow run #9 (`48964071383`), which failed during source acquisition after dependencies had already installed successfully. The failure was **not** a compiler or dependency fault.
+
+### 6.2 Archive obtained and independently verified
+
+The authentic upstream archive was recovered from the Internet Archive's capture of the *official* IAP URL.
+
+| Property | Value |
+|---|---|
+| Official upstream URL | `https://www2.iap.fr/users/hivon/software/PolSpice/ftp/PolSpice_v03-08-03.tar.gz` |
+| Archive capture used | `https://web.archive.org/web/20250322180447id_/https://www2.iap.fr/users/hivon/software/PolSpice/ftp/PolSpice_v03-08-03.tar.gz` |
+| Capture timestamp | `20250322180447`, HTTP status `200`, mimetype `application/x-gzip` |
+| Size | 157099 bytes |
+| SHA-256 (our fingerprint) | `7fba193e1b9a0173af559ac0df314ab0e5e9b3aa1a5bb2ff123a5b7557c60f86` |
+| SHA-1, base32 (our recomputation) | `37ZYBG62WOC3TGEU5BZ4YWKIQC3MCGWP` |
+| Internet Archive payload digest | `37ZYBG62WOC3TGEU5BZ4YWKIQC3MCGWP` |
+
+**Provenance claim, stated precisely.** Upstream publishes **no** checksum of its own for this release. The SHA-256 above is therefore *our* fingerprint of the archive, not an upstream-maintainer checksum, and it must not be described as one. Authenticity rests instead on two independent facts:
+
+1. The archive's SHA-1 in base32 equals the payload digest that the Internet Archive itself recorded for the official IAP URL at capture time. This is third-party confirmation that the bytes are the upstream payload, not merely our own checksum validating our own download.
+2. The archive contents independently self-identify as the selected release: `INSTALL` is headed `PolSpice installation v03-08-03 (2024-09-18)`; `HISTORY` ends with `2024-09-18/EH : version 3.83 (v03-08-03)`; `src/spice_parameters.F90` declares `version='3.8.3'`; the gzip member's modification time is `Wed Sep 18 14:35:07 2024`, matching the upstream release date. The built executable reports `SpICE : Spatially Inhomogeneous Correlation Estimator / Version 3.8.3_DP`.
+
+### 6.3 Build environment and the blockers that had to be fixed
+
+The build was executed with the upstream `CMakeLists.txt` (no source modifications) against Ubuntu 22.04-equivalent packages:
+
+| Component | Version |
+|---|---|
+| gfortran | 11.4.0 |
+| gcc | 11.4.0 |
+| CMake | 3.28.3 |
+| HEALPix (Fortran + C) | 3.83 (built from source in CI) |
+| libsharp | 1.0.0-2 |
+| CFITSIO | 4.0.0 |
+
+Three non-obvious blockers were identified and fixed in the CI workflow:
+
+1. **HEALPix Fortran module directory.** Jammy's `healpix.pc` defines only `prefix`, `exec_prefix`, `libdir`, `includedir`, `Libs` and `Cflags` — there is **no `moddir` variable**. `pkg-config --cflags-only-I healpix` therefore yields only `-I/usr/include`, which contains no `.mod` files. The HEALPix 3.60 Fortran modules are shipped in `/usr/lib/x86_64-linux-gnu/fortran/gfortran-mod-15/healpix/`. The module format version is `15`, matching gfortran 11's own output version `15`. All 49 HEALPix symbols that PolSpice imports are present in the packaged modules (9 from `healpix_types`, 33 from `healpix_modules`, 7 from `misc_utils`; 0 missing). The CI workflow resolves HEALPix 3.83 from source and passes its module directory explicitly.
+2. **`HEALPIXDATA` must be set.** `init_system` in `src/spice_parameters.F90` aborts with `Failed to find Healpix directory. Abort` unless `HEALPIXDATA` or `HEALPIX` is defined. It aborts through a bare Fortran `STOP`, which **exits with status 0 while producing no output files**, so a missing value there is silent and was initially misdiagnosed as a missing-output failure. The workflow now exports `HEALPIXDATA` through `$GITHUB_ENV`, and `polspice_runner.py` detects that specific abort and reports it explicitly.
+3. **The runner context is unavailable in a job-level `env` block.** An attempt to set `HEALPIXDATA` there made GitHub reject the workflow file outright; the value must be exported from a step via `$GITHUB_ENV`.
+
+Ubuntu's `libhealpix-dev` package ships **no** `pixel_window_*.fits` data files, and no `healpix-data` package exists in jammy. The pixel-window correction path therefore uses `-pixelfile NO`, which sets `correct_pix=.false.` upstream and skips the pixel-window read entirely. Any science-grade run that requires pixel-window correction needs a separately sourced copy of the HEALPix pixel-window files; that is **not** resolved by this phase.
+
+### 6.4 Functional verification performed
+
+- `-about` reports `Version 3.8.3_DP`; `-usage` lists the full option set.
+- Unmasked run over `data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits` with `-pixelfile NO -subav YES -nlmax 100`: exit code 0, produced `smoke.cl` and `smoke.cor`, each with 101 rows, all values finite, `C_2 = 1.180900e-02`, `max |xi| = 8.731756e-02`.
+- Masked run with the KQ75y9 mask degraded to the map's own Nside 512: exit code 0, `masked.cl` and `masked.cor` written, all values finite, `C_2 = 5.842414e-03`, `max |xi| = 4.330090e-02`.
+
+**A methodological finding that matters for the observed-data run.** PolSpice aborts with `The input file has wrong value of nside` when the map and mask have different resolutions. The acquired WMAP V-band map is Nside 512 while the KQ75y9 analysis mask is Nside 1024, so the mask **must** be degraded to the map resolution (or the map upgraded) before it can be passed to the official executable. The repository's scalar pipeline independently degrades both to Nside 128 and thresholds the mask at 0.8; the equivalent mask treatment must be pinned explicitly for any PolSpice-based run before its output is compared with the scalar estimator.
+
+## 7. Estimator-equivalence gate: CLOSED
+
+The controlled paired comparison described in `official-polspice-controlled-validation-plan.md` has now been executed in CI (run `49334069485`, commit `9d01ba0`), on identical preprocessed RING maps and binary masks, with the monopole/dipole removed once upstream and shared by both estimators.
+
+| Case | scalar S_{1/2} (uK^4) | official PolSpice S_{1/2} (uK^4) | relative difference |
+|---|---|---|---|
+| synthetic (nside 128, f_sky 0.6722463) | 5822.20893585152 | 5822.208863134033 | -1.25e-08 |
+| WMAP V-band + KQ75y9 (nside 128, f_sky 0.6722463) | 1281.7739680384036 | 1281.7742661626648 | 2.33e-07 |
+
+The per-ell C_l comparison over ell = 2..100 agrees to a maximum absolute difference of 6.11e-05 uK^2 and an RMSE of 2.89e-05 uK^2 on the WMAP case.
+
+**Published benchmark.** The official PolSpice value for WMAP V-band with the KQ75y9 mask is **1281.774266 uK^4**, against the Copi et al. (2015) Table 1 value of 1281.8 uK^4 for the uncorrected Doppler quadrupole case. The absolute difference is **-0.0257 uK^4**, a relative difference of **-2.01e-05 (0.002 percent)**. This is a reproduction of the published benchmark.
+
+**A comparison-harness defect found and corrected during this gate.** The first paired run reported a 1297 percent disagreement in S_{1/2} between the two estimators even though their C_l agreed to ~1e-5 relative. The discrepancy was entirely in the comparison code, not in either estimator: the harness evaluated S_{1/2} on the raw Gauss-Legendre nodes, which span mu in [-1, 1], and then applied a 0.75 prefactor, whereas S_{1/2} is defined as the integral of xi(mu)^2 over mu in [-1, 0.5]. The harness therefore integrated over the whole sphere and inflated the statistic by roughly 14x. `scalar_spice.py` already implemented the correct interval; the harness did not. After correcting the harness to map the quadrature nodes onto mu in [-1, 0.5], the two estimators agree as tabulated above. The defect is now pinned by `tests/test_polspice_validation.py`, which asserts the integration interval and the estimator agreement, and runs in CI before the paired validation.
+
+Note that the direct correlation-function comparison in the report still shows a large absolute xi difference (max 10.4 uK^2, RMSE 0.36 uK^2). This is expected rather than contradictory: the direct PolSpice xi is a full cut-sky correlation including the mask's own coupling, whereas the scalar comparison there evaluates the mask-corrected xi. The two are not the same estimator, so the C_l route is the meaningful comparison and the S_{1/2} agreement is derived from it. The direct-xi comparison is retained in the artifact for inspection, not as a pass/fail gate.
+
+## 8. What remains open
+
+- The **statistical calibration** of S_{1/2} has not been performed: no Lambda-CDM simulation ensemble has been run, so no empirical p-value follows from this phase.
+- **Planck** has not been analysed; the WMAP result is a single data product.
+- The **DQ-correction status** of the acquired WMAP map is still unresolved (section 1). The benchmark reproduced here is the uncorrected case, which matches Table 1 of Copi et al. (2015) to 0.002 percent, but that numerical agreement does not by itself establish the map's processing lineage.
+- The **pixel-window correction** path was not exercised (section 6.3).
+- No **physical interpretation** follows. The benchmark reproduction is a methodological result.
