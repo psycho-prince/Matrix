@@ -270,6 +270,7 @@ def main() -> None:
     internal_lmax = 3 * args.nside - 1
 
     values: list[float] = []
+    checkpoint_history: list[dict] = []
     started = time.time()
     for i in range(args.realizations):
         sky = hp.synfast(cl, nside=args.nside, lmax=args.lmax,
@@ -287,12 +288,31 @@ def main() -> None:
             payload = summarize(np.asarray(values), args.observed_s12, done,
                                 args, f_sky, spectrum, mask, elapsed=True,
                                 started=started)
+            # Keep the whole convergence series, so the artifact records how
+            # the running p-value settled rather than only the final value.
+            checkpoint_history.append({
+                "realizations": int(done),
+                "count_at_or_below_observed":
+                    payload["p_value"]["count_at_or_below_observed"],
+                "p": payload["p_value"]["p"],
+                "p_in_percent": payload["p_value"]["p_in_percent"],
+                "binomial_sigma_p": payload["p_value"]["binomial_sigma_p"],
+                "binomial_sigma_p_in_percent":
+                    payload["p_value"]["binomial_sigma_p_in_percent"],
+                "median_uK4": payload["s12_statistics"]["percentiles_uK4"]["p50"],
+                "elapsed_s": float(elapsed),
+            })
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(payload, indent=2) + "\n")
+            print(f"  checkpoint N={done}: p = {payload['p_value']['p_in_percent']:.4f} % "
+                  f"+/- {payload['p_value']['binomial_sigma_p_in_percent']:.4f} % "
+                  f"(count {payload['p_value']['count_at_or_below_observed']})",
+                  flush=True)
 
     arr = np.asarray(values)
     payload = summarize(arr, args.observed_s12, len(values), args, f_sky,
                         spectrum, mask, elapsed=True, started=started)
+    payload["checkpoint_history"] = checkpoint_history
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2) + "\n")
     print(json.dumps(payload["p_value"], indent=2))
