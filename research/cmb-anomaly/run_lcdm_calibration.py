@@ -52,44 +52,115 @@ assert _spec.loader is not None
 _spec.loader.exec_module(SCALAR)
 
 
+#: Planck 2015 best-fitting flat-Lambda-CDM parameters, temperature-only
+#: (Planck Collaboration VI (2015), "Planck 2015 results. X. Diffuse component
+#: separation: Planck CMB maps", Table 2, the TT-only column). Copi et al.
+#: (2015) state that their ensemble uses "the Planck best-fitting LCDM model
+#: (based on their temperature only data)", so this is the set the null
+#: distribution is built from.
+PLANCK2015_TT_ONLY = {
+    "H0": 67.74,
+    "ombh2": 0.02208,
+    "omch2": 0.11829,
+    "mnu": 0.06,
+    "omk": 0.0,
+    "tau": 0.0603,
+    "As": 2.243e-9,
+    "ns": 0.9672,
+}
+
+
+def _dl(cl: np.ndarray) -> np.ndarray:
+    """Convert a C_l array to D_l = l(l+1)C_l/(2 pi)."""
+    ells = np.arange(cl.size, dtype=np.float64)
+    out = np.zeros_like(cl)
+    out[1:] = cl[1:] * ells[1:] * (ells[1:] + 1.0) / (2.0 * np.pi)
+    return out
+
+
+def validate_tt_spectrum(cl: np.ndarray) -> dict:
+    """Check that a temperature spectrum really is the CMB's.
+
+    The CMB temperature power spectrum is strongly suppressed at low l by the
+    Doppler quadrupole, so its acoustic peak is not visible in C_l; it is
+    visible in D_l = l(l+1)C_l/(2 pi), which peaks at l ~ 220. A spectrum that
+    is correct in C_l but read as if it were D_l (or vice versa) looks
+    plausible at l = 2 and then collapses, which is exactly the failure this
+    check exists to catch.
+
+    Two independent properties are asserted:
+
+    * the acoustic peak of D_l is at l ~ 220 (200..260), and
+    * the implied rms of the sky, sum_l (2l+1)/(4 pi) C_l, is near the
+      published ~100 uK value for the CMB anisotropy.
+
+    The second check alone does not constrain the shape, and the first alone
+    does not constrain the amplitude; both are needed.
+    """
+    ells = np.arange(cl.size, dtype=np.float64)
+    dl = _dl(cl)
+    peak = int(np.argmax(dl[2:])) + 2
+    weights = (2.0 * ells + 1.0) / (4.0 * np.pi)
+    rms = float(np.sqrt(np.sum(weights[2:] * cl[2:])))
+    if not (200 <= peak <= 260):
+        raise ValueError(
+            f"temperature spectrum has no acoustic peak: argmax(D_l) = {peak}, expected 200..260"
+        )
+    if not (60.0 <= rms <= 180.0):
+        raise ValueError(
+            f"temperature spectrum has an implausible amplitude: implied rms = {rms:.2f} uK, "
+            "expected roughly 60..180 uK for the CMB anisotropy"
+        )
+    return {"acoustic_peak_l": peak, "implied_rms_uK": rms}
+
+
 def best_fit_tt_spectrum(lmax: int, cosmology: str = "planck2015") -> dict:
     """Best-fitting flat-Lambda-CDM temperature power spectrum in uK^2.
 
-    This uses exactly the CAMB call in research/cmb-anomaly/milestone01.py,
-    which is reproduced bit-for-bit by the CMB milestone 01 CI workflow
-    (run 48857013819): the same call yields a full-sky S_1/2 of
-    11684.2127452991 uK^4 in both places.
+    CAMB's ``get_cmb_power_spectra(..., CMB_unit="muK", raw_cl=True)`` returns
+    the temperature C_l in uK^2: CAMB stores D_l = l(l+1)C_l/(2 pi) internally
+    and divides by that factor when ``raw_cl=True``, then applies the CMB
+    temperature scale (``_CMB_unit("muK")`` is 2725500.0) as a squared factor.
 
-    CAMB's ``get_cmb_power_spectra(..., CMB_unit="muK", raw_cl=True)``
-    returns the temperature C_l already scaled to uK^2 (CAMB applies the
-    CMB temperature scale internally; ``_CMB_unit("muK")`` is 2725500.0).
+    The parameters are the Planck 2015 best fit for temperature-only data,
+    which is the model the published ensemble is built from.
     """
     import camb
 
-    pars = camb.CAMBparams()
-    if cosmology == "planck2015":
-        pars.set_cosmology(H0=67.4, ombh2=0.0224, omch2=0.120,
-                           mnu=0.06, omk=0.0, tau=0.054)
-        pars.InitPower.set_params(As=2.1e-9, ns=0.965)
-    else:
+    if cosmology != "planck2015":
         raise ValueError(f"unknown cosmology: {cosmology}")
-    pars.set_for_lmax(max(lmax, 3 * 128), lens_potential_accuracy=0)
+    pars = camb.CAMBparams()
+    pars.set_cosmology(
+        H0=PLANCK2015_TT_ONLY["H0"],
+        ombh2=PLANCK2015_TT_ONLY["ombh2"],
+        omch2=PLANCK2015_TT_ONLY["omch2"],
+        mnu=PLANCK2015_TT_ONLY["mnu"],
+        omk=PLANCK2015_TT_ONLY["omk"],
+        tau=PLANCK2015_TT_ONLY["tau"],
+    )
+    pars.InitPower.set_params(As=PLANCK2015_TT_ONLY["As"], ns=PLANCK2015_TT_ONLY["ns"])
+    # The spectrum is computed well beyond lmax: the acoustic peak at l ~ 220
+    # and the amplitude check both need it, even though the estimator only
+    # uses modes up to lmax.
+    spec_lmax = max(lmax, 3 * 128)
+    pars.set_for_lmax(spec_lmax, lens_potential_accuracy=0)
     results = camb.get_results(pars)
     spectra = results.get_cmb_power_spectra(pars, CMB_unit="muK", raw_cl=True)
-    cl = np.asarray(spectra["total"][: lmax + 1, 0], dtype=np.float64)
+    cl_full = np.asarray(spectra["total"][: spec_lmax + 1, 0], dtype=np.float64)
+    cl = cl_full[: lmax + 1].copy()
     # The paper removes the monopole and dipole from the maps; the simulated
     # monopole is not part of the fluctuation spectrum.
     cl[:2] = 0.0
     if not np.all(np.isfinite(cl)) or cl[2] <= 0.0:
         raise ValueError("CAMB returned a non-physical temperature spectrum")
+    checks = validate_tt_spectrum(cl_full)
     return {
         "cl": cl,
+        "cl_full": cl_full,
         "cosmology": cosmology,
         "camb_version": camb.__version__,
-        "parameters": {
-            "H0": 67.4, "ombh2": 0.0224, "omch2": 0.120,
-            "mnu": 0.06, "omk": 0.0, "tau": 0.054, "As": 2.1e-9, "ns": 0.965,
-        },
+        "parameters": dict(PLANCK2015_TT_ONLY),
+        "validation": checks,
     }
 
 
@@ -161,6 +232,11 @@ def main() -> None:
     cl = spectrum["cl"]
 
     print(f"mask f_sky = {f_sky:.10f}")
+    validation = spectrum["validation"]
+    print(
+        f"tt spectrum: peak at l={validation['acoustic_peak_l']}, "
+        f"implied rms={validation['implied_rms_uK']:.2f} uK"
+    )
     print(f"cl[2] = {cl[2]:.6e} uK^2   cl[100] = {cl[100]:.6e} uK^2")
 
     # numpy's global RandomState is what healpy.synfast consumes, so the seed is
@@ -214,6 +290,7 @@ def summarize(values: np.ndarray, observed: float | None, n: int, args,
         "seed": int(args.seed),
         "cosmology": spectrum["cosmology"],
         "camb_version": spectrum["camb_version"],
+        "tt_spectrum_validation": spectrum["validation"],
         "cosmology_parameters": spectrum["parameters"],
         "estimator": "repository scalar cut-sky estimator, validated against "
                      "official PolSpice v03-08-03",

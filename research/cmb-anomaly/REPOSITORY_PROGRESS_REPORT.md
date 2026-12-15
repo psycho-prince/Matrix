@@ -191,14 +191,14 @@ The two runs are independent (different machines, different Python/NumPy builds)
 | Published WMAP benchmark reproduction | **Completed — 0.002 %** |
 | WMAP DQ-correction lineage | **Resolved from the paper** |
 | Pixel-window / beam convention | **Resolved from the paper** |
-| Lambda-CDM significance calibration | **Executed — p = 0.175 % ± 0.029 % (N = 20000); 10⁶ run in progress** |
+| Lambda-CDM significance calibration | **Provisional — p = 0.175 % ± 0.029 % (N = 20000, superseded parameter set); re-run in progress** |
 | Planck independent cross-check | **Not started** |
 | Other anomalies (alignments, asymmetry, Cold Spot) | **Not started** |
 | Physical interpretation | **Not started — and not implied** |
 
 ## 10. What is NOT established
 
-- That the anomaly has a new independently measured p-value *(now measured: 0.175 % ± 0.029 % at N = 20000, consistent with the published 0.101 %; the 10⁶-realization run is in progress)*.
+- That the anomaly has a new independently measured p-value *(provisional: 0.175 % ± 0.029 % at N = 20000, computed with a parameter set now corrected to the Planck 2015 temperature-only best fit; the 10⁶-realization re-run is in progress)*.
 - That the same anomaly is independently reproduced using Planck data.
 - That the anomaly is evidence of new physics.
 - That any anomaly is caused by bubble collisions or another multiverse-related mechanism.

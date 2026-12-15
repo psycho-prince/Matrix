@@ -9,6 +9,8 @@ on:
       - research/cmb-anomaly/polspice_runner.py
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
+      - tests/test_lcdm_spectrum.py
+      - research/cmb-anomaly/run_lcdm_calibration.py
       - .github/workflows/test-scalar-spice.yml
   pull_request:
     paths:
@@ -16,6 +18,8 @@ on:
       - research/cmb-anomaly/polspice_runner.py
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
+      - tests/test_lcdm_spectrum.py
+      - research/cmb-anomaly/run_lcdm_calibration.py
       - .github/workflows/test-scalar-spice.yml
   workflow_dispatch:
 
@@ -35,7 +39,7 @@ jobs:
           python -m pip install --upgrade pip
           sudo apt-get update
           sudo apt-get install -y libfftw3-dev libgsl-dev libcfitsio-dev
-          python -m pip install numpy scipy healpy pymaster
+          python -m pip install numpy scipy healpy pymaster camb pytest
       - name: Run scalar estimator and PolSpice driver tests
         run: |
           mkdir -p research
@@ -43,3 +47,4 @@ jobs:
           cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
           PYTHONPATH=. python tests/test_scalar_spice.py -v
           python tests/test_polspice_runner.py -v
+          python -m pytest tests/test_lcdm_spectrum.py -v
