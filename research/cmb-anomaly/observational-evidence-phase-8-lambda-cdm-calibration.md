@@ -23,21 +23,23 @@ Following Copi et al. (2015), "Lack of large-angle TT correlations persists in W
 
 ## 3. Result
 
-> **Provisional.** The numbers in this section were computed with an earlier parameter set and are superseded by the corrected run; see the status note at the end of this document.
+**Corrected result** (Planck 2015 temperature-only best fit, with the spectrum validated on every run):
 
 | Quantity | CI run (N = 20000) | Local ensemble (N = 10000) | Published (Copi et al. 2015, Table 1) |
 |---|---|---|---|
-| count at or below observed | 34 | 14 | — |
-| p | 0.175 % | 0.150 % | 0.101 % |
-| binomial sigma(p) | 0.029 % | 0.037 % | — |
-| median S_1/2 | 32596.4 uK^4 | 32537.9 uK^4 | — |
-| mean S_1/2 | 66030.7 uK^4 | 66713.7 uK^4 | — |
+| count at or below observed | 25 | 12 | — |
+| p | **0.130 % ± 0.025 %** | 0.130 % ± 0.035 % | 0.101 % |
+| median S_1/2 | 37334.6 uK^4 | 37241.2 uK^4 | — |
+| mean S_1/2 | 75752.2 uK^4 | 76536.2 uK^4 | — |
+| spectrum validation | peak l = 220, rms 103.60 uK | peak l = 220, rms 103.60 uK | — |
 
-The two runs are independent (different machines, different Python and NumPy builds) and agree on the distribution median to 0.18 percent.
+The two runs are independent (different machines, different Python and NumPy builds) and agree on the distribution median to 0.25 percent, and on the tail probability itself.
 
-The observed value of 1281.774266 uK^4 lies deep in the low tail. In the local ensemble of 10000 realizations it was at or below the observed value in only 14 cases, while the ensemble median is 32538 uK^4 and the 1st percentile is 2335 uK^4. The observed value is therefore below the first percentile of the distribution.
+The observed value of 1281.774266 uK^4 lies deep in the low tail. In the local ensemble of 10000 realizations it was at or below the observed value in only 12 cases, while the ensemble median is 37241 uK^4 and the 1st percentile is 2652 uK^4. The observed value is therefore below the first percentile of the distribution.
 
-**This is consistent with, but not identical to, the published value.** The paper reports 0.101 percent; this calibration gives 0.175 +/- 0.029 percent at N = 20000. The difference is within the Monte Carlo uncertainty of the smaller sample and is expected to shrink as N grows: the paper used 10^6 realizations, which resolves a 0.1 percent tail to roughly 1000 counts. The local 10^6-realization run is in progress to settle this.
+**This is consistent with, but not identical to, the published value.** The paper reports 0.101 percent; this calibration gives 0.130 +/- 0.025 percent at N = 20000. The difference is within the Monte Carlo uncertainty of the sample and is expected to shrink as N grows: the paper used 10^6 realizations, which resolves a 0.1 percent tail to roughly 1000 counts. The local 10^6-realization run is in progress to settle this.
+
+The earlier runs, which used the representative parameter set from `milestone01.py` rather than the Planck 2015 temperature-only best fit, gave p = 0.175 % ± 0.029 % (N = 20000) and p = 0.150 % ± 0.035 % (N = 10000), with an ensemble median of about 32,600 uK^4. Those numbers are superseded. Section 7 records why the parameter set was corrected and what was done to make the failure mode impossible to miss again.
 
 ## 4. Why the ensemble distribution is so wide
 

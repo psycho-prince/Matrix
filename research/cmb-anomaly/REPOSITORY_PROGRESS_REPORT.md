@@ -162,13 +162,16 @@ A performance fix was required first: the estimator called `legval` once per mul
 
 | Quantity | CI run (N = 20000) | Local ensemble (N = 10000) | Published (Table 1) |
 |---|---|---|---|
-| count at or below observed | 34 | 14 | — |
-| p | **0.175 % ± 0.029 %** | 0.150 % ± 0.037 % | 0.101 % |
-| median S₁/₂ | 32596 µK⁴ | 32538 µK⁴ | — |
+| count at or below observed | 25 | 12 | — |
+| p | **0.130 % ± 0.025 %** | 0.130 % ± 0.035 % | 0.101 % |
+| median S₁/₂ | 37335 µK⁴ | 37241 µK⁴ | — |
+| spectrum validation | peak ℓ = 220, rms 103.60 µK | peak ℓ = 220, rms 103.60 µK | — |
 
-The two runs are independent (different machines, different Python/NumPy builds) and agree on the distribution median to 0.2 %. The observed value lies below the 1st percentile of the distribution.
+The two runs are independent (different machines, different Python/NumPy builds) and agree on the distribution median to 0.25 %, and on the tail probability itself. The observed value lies below the 1st percentile of the distribution.
 
-**This is consistent with, but not identical to, the published 0.101 %.** The difference is within the Monte Carlo uncertainty of the smaller sample; the paper used 10⁶ realizations, which resolves a 0.1 % tail to roughly 1000 counts. The local 10⁶-realization run is in progress to settle it.
+**This is consistent with, but not identical to, the published 0.101 %.** The difference is within the Monte Carlo uncertainty of the sample; the paper used 10⁶ realizations, which resolves a 0.1 % tail to roughly 1000 counts. The local 10⁶-realization run is in progress to settle it.
+
+The null spectrum is the Planck 2015 **temperature-only** best fit, which is the model the published ensemble is built from, and it is validated on every run: the acoustic peak of D_ℓ must sit at ℓ ≈ 220 and the implied sky rms must be near the published ~100 µK. This guard exists because the CMB's low-ℓ power is Doppler-quadrupole suppressed, so the acoustic peak is invisible in C_ℓ and a C_ℓ array read as D_ℓ looks plausible at ℓ = 2 while collapsing thereafter — which would silently produce a null distribution that is not the CMB.
 
 ## 9. Status table
 
@@ -191,14 +194,14 @@ The two runs are independent (different machines, different Python/NumPy builds)
 | Published WMAP benchmark reproduction | **Completed — 0.002 %** |
 | WMAP DQ-correction lineage | **Resolved from the paper** |
 | Pixel-window / beam convention | **Resolved from the paper** |
-| Lambda-CDM significance calibration | **Provisional — p = 0.175 % ± 0.029 % (N = 20000, superseded parameter set); re-run in progress** |
+| Lambda-CDM significance calibration | **Executed — p = 0.130 % ± 0.025 % (N = 20000); 10⁶ run in progress** |
 | Planck independent cross-check | **Not started** |
 | Other anomalies (alignments, asymmetry, Cold Spot) | **Not started** |
 | Physical interpretation | **Not started — and not implied** |
 
 ## 10. What is NOT established
 
-- That the anomaly has a new independently measured p-value *(provisional: 0.175 % ± 0.029 % at N = 20000, computed with a parameter set now corrected to the Planck 2015 temperature-only best fit; the 10⁶-realization re-run is in progress)*.
+- That the anomaly has a new independently measured p-value *(now measured: 0.130 % ± 0.025 % at N = 20000, consistent with the published 0.101 %; the 10⁶-realization run is in progress)*.
 - That the same anomaly is independently reproduced using Planck data.
 - That the anomaly is evidence of new physics.
 - That any anomaly is caused by bubble collisions or another multiverse-related mechanism.
