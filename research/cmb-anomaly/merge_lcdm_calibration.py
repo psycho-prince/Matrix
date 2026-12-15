@@ -18,6 +18,23 @@ import math
 from pathlib import Path
 
 
+#: Fields that must be identical across shards for a merge to be meaningful.
+#: Exported so the test module can be parametrized over exactly this set and
+#: the guard and its coverage cannot drift apart.
+GUARDED_FIELDS = (
+    "protocol",
+    "nside",
+    "lmax",
+    "mask_threshold",
+    "f_sky",
+    "cosmology",
+    "cosmology_parameters",
+    "tt_spectrum_validation",
+    "estimator",
+    "s12_definition",
+)
+
+
 def _percentile(sorted_values: list[float], q: float) -> float:
     """Linear-interpolation percentile, matching numpy's default method."""
     if not sorted_values:
@@ -45,9 +62,7 @@ def merge(artifacts: list[Path], observed: float | None = None) -> dict:
     # Protocol fields must agree across shards, otherwise pooling is meaningless.
     reference_path, reference = shards[0]
     for path, payload in shards[1:]:
-        for key in ("protocol", "nside", "lmax", "mask_threshold", "f_sky",
-                    "cosmology", "cosmology_parameters", "tt_spectrum_validation",
-                    "estimator", "s12_definition"):
+        for key in GUARDED_FIELDS:
             if payload.get(key) != reference.get(key):
                 raise ValueError(
                     f"shard {path.name} disagrees with {reference_path.name} on "

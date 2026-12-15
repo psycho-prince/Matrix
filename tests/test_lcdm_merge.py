@@ -22,6 +22,22 @@ sys.modules["merge_lcdm_calibration"] = _mod
 _spec.loader.exec_module(_mod)
 
 merge = _mod.merge
+GUARDED_FIELDS = _mod.GUARDED_FIELDS
+
+#: A mutated value for each guarded field. Every one of them must make the
+#: merger refuse the merge.
+MUTATIONS = {
+    "protocol": "other protocol",
+    "nside": 64,
+    "lmax": 200,
+    "mask_threshold": 0.5,
+    "f_sky": 0.5,
+    "cosmology": "other cosmology",
+    "cosmology_parameters": {"H0": 99.0},
+    "tt_spectrum_validation": {"acoustic_peak_l": 2, "implied_rms_uK": 1.0},
+    "estimator": "other estimator",
+    "s12_definition": "other definition",
+}
 
 
 def make_shard(tmp_path, name, *, realizations=100, count=0, mean=1000.0, std=100.0,
@@ -111,24 +127,17 @@ class TestMerge:
 
 
 class TestMergeGuards:
-    def test_disagreeing_protocol_is_rejected(self, tmp_path):
-        a = make_shard(tmp_path, "a.json", shard_index=0)
-        b = make_shard(tmp_path, "b.json", shard_index=1, nside=64)
-        with pytest.raises(ValueError, match="disagrees"):
-            merge([a, b])
-
-    def test_disagreeing_spectrum_validation_is_rejected(self, tmp_path):
+    @pytest.mark.parametrize("field", GUARDED_FIELDS)
+    def test_disagreeing_field_is_rejected(self, tmp_path, field):
         a = make_shard(tmp_path, "a.json", shard_index=0)
         b = make_shard(tmp_path, "b.json", shard_index=1,
-                       tt_spectrum_validation={"acoustic_peak_l": 2, "implied_rms_uK": 1.0})
+                       **{field: MUTATIONS[field]})
         with pytest.raises(ValueError, match="disagrees"):
             merge([a, b])
 
-    def test_disagreeing_mask_is_rejected(self, tmp_path):
-        a = make_shard(tmp_path, "a.json", shard_index=0)
-        b = make_shard(tmp_path, "b.json", shard_index=1, mask_threshold=0.5)
-        with pytest.raises(ValueError, match="disagrees"):
-            merge([a, b])
+    def test_every_guarded_field_has_a_mutation(self):
+        """The guard set and its coverage must not be able to drift apart."""
+        assert set(GUARDED_FIELDS) == set(MUTATIONS)
 
     def test_no_artifacts_is_rejected(self):
         with pytest.raises(ValueError, match="no artifacts"):
