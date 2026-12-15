@@ -212,7 +212,12 @@ def main() -> None:
     parser.add_argument("--lmax", type=int, default=100)
     parser.add_argument("--mask-threshold", type=float, default=0.8)
     parser.add_argument("--realizations", type=int, default=10000)
-    parser.add_argument("--seed", type=int, default=20261213)
+    parser.add_argument("--seed", type=int, default=20261213,
+                        help="base seed; shard i uses seed+i")
+    parser.add_argument("--shard-index", type=int, default=0,
+                        help="index of this shard; shard i uses seed+i")
+    parser.add_argument("--shard-count", type=int, default=1,
+                        help="total number of shards this run is one of")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cosmology", default="planck2015")
     parser.add_argument("--chunk", type=int, default=1000,
@@ -224,6 +229,13 @@ def main() -> None:
 
     checkpoints = sorted({int(x) for x in args.checkpoints.split(",") if x.strip()})
 
+    if args.shard_count < 1:
+        raise ValueError(f"--shard-count must be >= 1, got {args.shard_count}")
+    if not (0 <= args.shard_index < args.shard_count):
+        raise ValueError(
+            f"--shard-index must be in [0, {args.shard_count}), got {args.shard_index}"
+        )
+
     mask = prepare_mask(args.mask, nside=args.nside,
                          threshold=args.mask_threshold)
     f_sky = float(mask.mean())
@@ -232,6 +244,7 @@ def main() -> None:
     cl = spectrum["cl"]
 
     print(f"mask f_sky = {f_sky:.10f}")
+    print(f"shard {args.shard_index}/{args.shard_count}  seed {args.seed} -> {args.seed + args.shard_index}")
     validation = spectrum["validation"]
     print(
         f"tt spectrum: peak at l={validation['acoustic_peak_l']}, "
@@ -241,7 +254,19 @@ def main() -> None:
 
     # numpy's global RandomState is what healpy.synfast consumes, so the seed is
     # set through it exactly as research/cmb-anomaly/milestone01.py does.
-    np.random.seed(args.seed)
+    # numpy's global RandomState is what healpy.synfast consumes, so the seed is
+    # set through it exactly as research/cmb-anomaly/milestone01.py does.
+    #
+    # Shards use distinct seeds. That makes each shard an independent draw from
+    # the same distribution. It does NOT make the shards disjoint subsets of
+    # one fixed stream: a shard's realizations are simply the first N
+    # realizations of its own seeded stream. Each shard's p-value is therefore
+    # valid on its own, and the shards may be pooled as independent samples.
+    # Pooling the raw counts is the correct way to combine them; averaging the
+    # per-shard p-values is not.
+    shard_seed = args.seed + args.shard_index
+    args.shard_seed = shard_seed
+    np.random.seed(shard_seed)
     internal_lmax = 3 * args.nside - 1
 
     values: list[float] = []
@@ -288,6 +313,9 @@ def summarize(values: np.ndarray, observed: float | None, n: int, args,
         "mask_threshold": float(args.mask_threshold),
         "f_sky": f_sky,
         "seed": int(args.seed),
+        "shard_seed": int(getattr(args, "shard_seed", args.seed)),
+        "shard_index": int(getattr(args, "shard_index", 0)),
+        "shard_count": int(getattr(args, "shard_count", 1)),
         "cosmology": spectrum["cosmology"],
         "camb_version": spectrum["camb_version"],
         "tt_spectrum_validation": spectrum["validation"],

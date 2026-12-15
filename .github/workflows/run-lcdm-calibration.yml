@@ -7,14 +7,23 @@ on:
     paths:
       - .github/workflows/run-lcdm-calibration.yml
       - research/cmb-anomaly/run_lcdm_calibration.py
+      - research/cmb-anomaly/merge_lcdm_calibration.py
       - research/cmb-anomaly/scalar_spice.py
       - data/cmb/wmap_dr5/**
   workflow_dispatch:
     inputs:
       realizations:
-        description: "Number of Lambda-CDM realizations"
+        description: "Number of Lambda-CDM realizations per shard"
         required: false
         default: "20000"
+      shard-index:
+        description: "Index of this shard (0-based); shard i uses seed+i"
+        required: false
+        default: "0"
+      shard-count:
+        description: "Total number of shards"
+        required: false
+        default: "1"
 
 permissions:
   contents: read
@@ -52,18 +61,22 @@ jobs:
             --observed-s12 1281.774266 \
             --realizations "${{ github.event.inputs.realizations || '20000' }}" \
             --seed 20261213 \
+            --shard-index "${{ github.event.inputs.shard-index || '0' }}" \
+            --shard-count "${{ github.event.inputs.shard-count || '1' }}" \
             --chunk 2000 \
             --checkpoints 2000,5000,10000,20000 \
-            --output artifacts/lcdm_calibration.json
+            --output "artifacts/lcdm_calibration_shard${{ github.event.inputs.shard-index || '0' }}.json"
 
       - name: Summarise the empirical p-value
         run: |
           python - <<'PY'
-          import json
+          import json, glob
           from pathlib import Path
-          report = json.loads(Path("artifacts/lcdm_calibration.json").read_text())
+          path = sorted(glob.glob("artifacts/lcdm_calibration_shard*.json"))[0]
+          report = json.loads(Path(path).read_text())
           p = report["p_value"]
           stats = report["s12_statistics"]
+          print(f"shard               : {report['shard_index']}/{report['shard_count']} seed={report['shard_seed']}")
           print(f"realizations        : {report['realizations']}")
           print(f"f_sky              : {report['f_sky']:.7f}")
           print(f"S_1/2 mean         : {stats['mean_uK4']:.1f} uK^4")
@@ -78,6 +91,6 @@ jobs:
       - name: Upload calibration artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lcdm-calibration-s12
-          path: artifacts/lcdm_calibration.json
+          name: lcdm-calibration-s12-shard-${{ github.event.inputs.shard-index || '0' }}
+          path: artifacts/lcdm_calibration_shard*.json
           retention-days: 90

@@ -10,7 +10,9 @@ on:
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
       - tests/test_lcdm_spectrum.py
+      - tests/test_lcdm_merge.py
       - research/cmb-anomaly/run_lcdm_calibration.py
+      - research/cmb-anomaly/merge_lcdm_calibration.py
       - .github/workflows/test-scalar-spice.yml
   pull_request:
     paths:
@@ -19,7 +21,9 @@ on:
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
       - tests/test_lcdm_spectrum.py
+      - tests/test_lcdm_merge.py
       - research/cmb-anomaly/run_lcdm_calibration.py
+      - research/cmb-anomaly/merge_lcdm_calibration.py
       - .github/workflows/test-scalar-spice.yml
   workflow_dispatch:
 
@@ -48,3 +52,4 @@ jobs:
           PYTHONPATH=. python tests/test_scalar_spice.py -v
           python tests/test_polspice_runner.py -v
           python -m pytest tests/test_lcdm_spectrum.py -v
+          python -m pytest tests/test_lcdm_merge.py -v
