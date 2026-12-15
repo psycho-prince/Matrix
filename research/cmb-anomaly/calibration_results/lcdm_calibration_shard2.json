@@ -1,0 +1,56 @@
+{
+  "protocol": "Copi et al. (2015) matched Lambda-CDM calibration ensemble (arXiv:1310.3831)",
+  "realizations": 100000,
+  "nside": 128,
+  "lmax": 100,
+  "mask_threshold": 0.8,
+  "f_sky": 0.6722462972005209,
+  "seed": 20261213,
+  "shard_seed": 20261215,
+  "shard_index": 2,
+  "shard_count": 4,
+  "cosmology": "planck2015",
+  "camb_version": "2.0.5",
+  "tt_spectrum_validation": {
+    "acoustic_peak_l": 220,
+    "implied_rms_uK": 103.59581215622615
+  },
+  "cosmology_parameters": {
+    "H0": 67.74,
+    "ombh2": 0.02208,
+    "omch2": 0.11829,
+    "mnu": 0.06,
+    "omk": 0.0,
+    "tau": 0.0603,
+    "As": 2.243e-09,
+    "ns": 0.9672
+  },
+  "estimator": "repository scalar cut-sky estimator, validated against official PolSpice v03-08-03",
+  "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5], xi reconstructed only from output C_ell=2..lmax",
+  "s12_statistics": {
+    "mean_uK4": 75500.79719246512,
+    "std_uK4": 119291.58804811124,
+    "min_uK4": 468.78742182756423,
+    "max_uK4": 2704856.2605631826,
+    "percentiles_uK4": {
+      "p1": 2720.1907114695314,
+      "p5": 5569.253793583974,
+      "p25": 16504.56054458091,
+      "p50": 36630.54699500536,
+      "p75": 83588.06353297803,
+      "p95": 275762.53732064465,
+      "p99": 585516.5419383687
+    }
+  },
+  "wall_time_s": 4814.044693231583,
+  "observed_s12_uK4": 1281.774266,
+  "p_value": {
+    "definition": "(1 + #{realizations with S_1/2 <= observed}) / (N + 1)",
+    "count_at_or_below_observed": 99,
+    "p": 0.000999990000099999,
+    "p_in_percent": 0.09999900000999991,
+    "binomial_sigma_p": 9.944848515179615e-05,
+    "binomial_sigma_p_in_percent": 0.009944848515179615,
+    "comparison": "Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9: S_1/2 = 1281.8 uK^4, tail fraction 0.101 percent"
+  }
+}

@@ -23,23 +23,26 @@ Following Copi et al. (2015), "Lack of large-angle TT correlations persists in W
 
 ## 3. Result
 
-**Corrected result** (Planck 2015 temperature-only best fit, with the spectrum validated on every run):
+**Result** (Planck 2015 temperature-only best fit, with the spectrum validated on every run).
 
-| Quantity | CI run (N = 20000) | Local ensemble (N = 10000) | Published (Copi et al. 2015, Table 1) |
-|---|---|---|---|
-| count at or below observed | 25 | 12 | — |
-| p | **0.130 % ± 0.025 %** | 0.130 % ± 0.035 % | 0.101 % |
-| median S_1/2 | 37334.6 uK^4 | 37241.2 uK^4 | — |
-| mean S_1/2 | 75752.2 uK^4 | 76536.2 uK^4 | — |
-| spectrum validation | peak l = 220, rms 103.60 uK | peak l = 220, rms 103.60 uK | — |
+The ensemble was split across four shards with distinct seeds, run partly on GitHub-hosted runners and partly on the workstation, and combined by pooling raw counts. The artifacts are committed under `research/cmb-anomaly/calibration_results/`.
 
-The two runs are independent (different machines, different Python and NumPy builds) and agree on the distribution median to 0.25 percent, and on the tail probability itself.
+| Shard | Seed | Realizations | Count at or below observed | p |
+|---|---|---|---|---|
+| 0 (workstation) | 20261213 | 200,000 | 188 | 0.0945 % |
+| 1 (CI) | 20261214 | 250,000 | 252 | 0.1012 % |
+| 2 (CI) | 20261215 | 100,000 | 99 | 0.1000 % |
+| 3 (CI) | 20261216 | 250,000 | 246 | 0.0988 % |
+| **pooled** | — | **800,000** | **785** | **0.0982 % ± 0.0035 %** |
+| published (Copi et al. 2015, Table 1) | — | 10^6 | — | 0.101 % |
 
-The observed value of 1281.774266 uK^4 lies deep in the low tail. In the local ensemble of 10000 realizations it was at or below the observed value in only 12 cases, while the ensemble median is 37241 uK^4 and the 1st percentile is 2652 uK^4. The observed value is therefore below the first percentile of the distribution.
-
-**This is consistent with, but not identical to, the published value.** The paper reports 0.101 percent; this calibration gives 0.130 +/- 0.025 percent at N = 20000. The difference is within the Monte Carlo uncertainty of the sample and is expected to shrink as N grows: the paper used 10^6 realizations, which resolves a 0.1 percent tail to roughly 1000 counts. The local 10^6-realization run is in progress to settle this.
+**Agreement with the published value: z = −0.785.** The difference is −0.0028 percentage points against a Monte Carlo uncertainty of 0.0035 percentage points, so the two are statistically consistent. Each shard independently lands between 0.094 % and 0.101 %, and the spread across shards is smaller than the quoted binomial uncertainty.
 
 The earlier runs, which used the representative parameter set from `milestone01.py` rather than the Planck 2015 temperature-only best fit, gave p = 0.175 % ± 0.029 % (N = 20000) and p = 0.150 % ± 0.035 % (N = 10000), with an ensemble median of about 32,600 uK^4. Those numbers are superseded. Section 7 records why the parameter set was corrected and what was done to make the failure mode impossible to miss again.
+
+The observed value of 1281.774266 uK^4 lies deep in the low tail: 785 realizations out of 800,000 fall at or below it, while the ensemble median is about 36,800 uK^4 and the 1st percentile is about 2,600 uK^4. The observed value is therefore below the first percentile of the distribution.
+
+**Remaining gap.** The ensemble is at 800,000 realizations; the paper used 10^6. A further 200,000 realizations reduce the binomial uncertainty from 0.0035 to about 0.0028 percentage points, which does not change the conclusion but matches the published ensemble size exactly. The workstation run is continuing to 10^6 and the pooled result will be updated when it lands.
 
 ## 4. Why the ensemble distribution is so wide
 
