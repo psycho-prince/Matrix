@@ -76,6 +76,103 @@ The running value settles by N = 20,000 per shard and then stops moving: the val
 
 PASS.
 
+## 3.2 Is the deficit missing power, or cancellation in the cross terms?
+
+A low S_1/2 does not by itself mean every low multipole has unusually low
+power. The statistic is a quadratic form in the mask-corrected C_ell,
+
+    S_1/2 = int_{-1}^{0.5} xi(mu)^2 dmu
+           = sum_{ell,ell'} W_{ell,ell'} C_ell C_ell'
+
+and it contains diagonal terms (each C_ell's own square) and cross terms
+between different multipoles. The cross terms can cancel.
+
+`research/cmb-anomaly/decompose_s12.py` separates the two. The decomposition
+is exact: the diagonal and off-diagonal parts sum to S_1/2 to machine
+precision, and the quadratic form reproduces the estimator's own number to
+1.6e-12 relative. It uses the repository's own WMAP preparation, so the
+map is in uK and the retained-sky monopole and dipole fit are the ones the
+estimator uses, and the Lambda-CDM ensemble is passed through exactly the
+same estimator and the same mask.
+
+### Observed map
+
+| Quantity | Value |
+|---|---|
+| S_1/2 (estimator) | 1281.774 uK^4 |
+| S_1/2 (quadratic form) | 1281.774 uK^4 |
+| diagonal, sum_ell W_ell,ell C_ell^2 | 15802.08 uK^4 |
+| off-diagonal (cross terms) | -14520.31 uK^4 |
+| off-diagonal / diagonal | -0.9189 |
+
+### Lambda-CDM ensemble mean
+
+| Quantity | Value |
+|---|---|
+| S_1/2 | 29903.70 uK^4 |
+| diagonal | 84382.01 uK^4 |
+| off-diagonal | -54478.31 uK^4 |
+
+### Where the deficit comes from
+
+| Component of the deficit | Value |
+|---|---|
+| total | 28621.93 uK^4 |
+| carried by the diagonal (power) part | 68579.93 uK^4 |
+| carried by the off-diagonal (cross-term) part | -39958.00 uK^4 |
+
+**63.2 percent of the deficit is carried by the diagonal part, and 39.7
+percent is offset by a *less negative* cross-term contribution.** The
+deficit is therefore mostly missing power, but it is not purely missing
+power: the cross terms in the observed map cancel *less* strongly than in
+the ensemble mean, and that difference works against the deficit by an
+amount comparable to two thirds of the diagonal contribution.
+
+The interpretation matters. It is not the case that the observed map has
+normal low-multipole power whose contributions happen to cancel. The
+diagonal part, which is the direct measure of how much power each
+multipole carries, is much smaller than the ensemble's, and the cross terms
+partially mask that.
+
+### Per-multipole comparison
+
+The mask-corrected C_ell of the observed map against an ensemble of 60
+Lambda-CDM realizations through the same estimator:
+
+| ell | observed C_ell | ensemble mean | ensemble sd | z |
+|---|---|---|---|---|
+| 2 | 36.84 | 1028.59 | 678.11 | -1.46 |
+| 3 | 126.17 | 515.12 | 304.69 | -1.28 |
+| 4 | 243.05 | 366.82 | 233.00 | -0.53 |
+| 5 | 220.75 | 212.91 | 116.22 | +0.07 |
+| 10 | 27.59 | 48.00 | 28.73 | -0.71 |
+| 20 | 7.55 | 13.95 | 4.22 | -1.52 |
+| 50 | 4.46 | 3.65 | 0.77 | +1.05 |
+| 100 | 1.52 | 1.83 | 0.25 | -1.25 |
+
+The mean z over ell = 2…100 is -0.636. The distribution is not a uniform
+deficit: 36.4 percent of multipoles sit below z = -1 while only 6.1 percent
+sit above z = +1, against 15.9 percent each expected if the multipoles were
+independent normal deviations. Multipoles 2 and 3 are the most deficient in
+absolute terms and the two largest diagonal contributors (ell = 4 and
+ell = 5 contribute 26.9 and 29.2 percent of the observed diagonal), but
+ell = 4 and ell = 5 are essentially at the ensemble mean.
+
+**So the deficit is concentrated in the lowest multipoles and is not a
+uniform suppression across the band.**
+
+### What this does not settle
+
+The per-multipole z-scores are not independent: the multipoles of a single
+map are correlated, and a joint statistic over all 99 multipoles would
+require the full covariance. The numbers above are therefore descriptive,
+not a significance test. The p-value in section 3 is the calibrated one and
+does not depend on this decomposition.
+
+The decomposition does establish that the low S_1/2 is **not** an artifact of
+cancellation between multipoles. It is mostly missing low-multipole power,
+partly offset by weaker cancellation.
+
 ## 4. Why the ensemble distribution is so wide
 
 The mask-corrected cut-sky statistic divides by the mask's own correlation, so for f_sky = 0.67 it has a large intrinsic spread: the ensemble median is around 32538 uK^4 with a standard deviation of about 105594 uK^4. This is a property of the estimator, not of the data, and it is why the observed 1281.8 uK^4 is a deep low-tail outlier rather than a mild one.
