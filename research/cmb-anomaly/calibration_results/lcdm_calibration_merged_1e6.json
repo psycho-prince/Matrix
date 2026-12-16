@@ -1,6 +1,6 @@
 {
   "protocol": "Copi et al. (2015) matched Lambda-CDM calibration ensemble (arXiv:1310.3831)",
-  "realizations": 800000,
+  "realizations": 1000000,
   "nside": 128,
   "lmax": 100,
   "mask_threshold": 0.8,
@@ -9,14 +9,14 @@
   "shard_count": 4,
   "shards": [
     {
-      "file": "mc_1e6_v2.json",
+      "file": "lcdm_calibration_shard0.json",
       "shard_index": 0,
       "shard_seed": 20261213,
-      "realizations": 200000,
-      "count_at_or_below_observed": 188,
-      "p": 0.0009449952750236249,
-      "mean_uK4": 75630.20742835106,
-      "median_uK4": 36975.07391770311
+      "realizations": 250000,
+      "count_at_or_below_observed": 246,
+      "p": 0.000987996048015808,
+      "mean_uK4": 75577.72391984094,
+      "median_uK4": 36929.47037434025
     },
     {
       "file": "lcdm_calibration_shard1.json",
@@ -32,11 +32,11 @@
       "file": "lcdm_calibration_shard2.json",
       "shard_index": 2,
       "shard_seed": 20261215,
-      "realizations": 100000,
-      "count_at_or_below_observed": 99,
-      "p": 0.000999990000099999,
-      "mean_uK4": 75500.79719246512,
-      "median_uK4": 36630.54699500536
+      "realizations": 250000,
+      "count_at_or_below_observed": 245,
+      "p": 0.0009839960640157439,
+      "mean_uK4": 75526.81185000083,
+      "median_uK4": 36633.4956828798
     },
     {
       "file": "lcdm_calibration_shard3.json",
@@ -46,7 +46,7 @@
       "count_at_or_below_observed": 246,
       "p": 0.000987996048015808,
       "mean_uK4": 75889.01240342579,
-      "median_uK4": 36829.904919580746
+      "median_uK4": 36829.90491958077
     }
   ],
   "cosmology": "planck2015",
@@ -69,25 +69,25 @@
   "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5], xi reconstructed only from output C_ell=2..lmax",
   "observed_s12_uK4": 1281.774266,
   "s12_statistics": {
-    "mean_uK4": 75521.40820354519,
-    "std_uK4": 120032.70522507522,
-    "min_uK4": 273.86718754025344,
+    "mean_uK4": 75517.13930037987,
+    "std_uK4": 119965.33419220203,
+    "min_uK4": 273.86718754025355,
     "max_uK4": 3923490.3379250793,
     "note": "min/max and percentiles are over shard extrema and shard medians; per-realization values are not retained in the artifacts, so exact pooled percentiles are unavailable",
     "shard_medians_uK4": [
-      36975.07391770311,
+      36929.47037434025,
       36708.3022461527,
-      36630.54699500536,
-      36829.904919580746
+      36633.4956828798,
+      36829.90491958077
     ]
   },
   "p_value": {
     "definition": "(1 + #{realizations with S_1/2 <= observed}) / (N + 1), pooled over shards by summing raw counts",
-    "count_at_or_below_observed": 785,
-    "p": 0.0009824987718765352,
-    "p_in_percent": 0.09824987718765352,
-    "binomial_sigma_p": 3.5027350762020505e-05,
-    "binomial_sigma_p_in_percent": 0.0035027350762020506,
+    "count_at_or_below_observed": 989,
+    "p": 0.00098999901000099,
+    "p_in_percent": 0.09899990100009899,
+    "binomial_sigma_p": 3.1448655343961275e-05,
+    "binomial_sigma_p_in_percent": 0.0031448655343961273,
     "comparison": "Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9: S_1/2 = 1281.8 uK^4, tail fraction 0.101 percent"
   }
 }

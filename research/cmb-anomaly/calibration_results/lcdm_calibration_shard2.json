@@ -1,6 +1,6 @@
 {
   "protocol": "Copi et al. (2015) matched Lambda-CDM calibration ensemble (arXiv:1310.3831)",
-  "realizations": 100000,
+  "realizations": 250000,
   "nside": 128,
   "lmax": 100,
   "mask_threshold": 0.8,
@@ -28,29 +28,71 @@
   "estimator": "repository scalar cut-sky estimator, validated against official PolSpice v03-08-03",
   "s12_definition": "integral xi_cut(mu)^2 dmu over mu=[-1, 0.5], xi reconstructed only from output C_ell=2..lmax",
   "s12_statistics": {
-    "mean_uK4": 75500.79719246512,
-    "std_uK4": 119291.58804811124,
-    "min_uK4": 468.78742182756423,
-    "max_uK4": 2704856.2605631826,
+    "mean_uK4": 75526.81185000083,
+    "std_uK4": 119777.58748227503,
+    "min_uK4": 399.5880552033609,
+    "max_uK4": 3029409.7556427005,
     "percentiles_uK4": {
-      "p1": 2720.1907114695314,
-      "p5": 5569.253793583974,
-      "p25": 16504.56054458091,
-      "p50": 36630.54699500536,
-      "p75": 83588.06353297803,
-      "p95": 275762.53732064465,
-      "p99": 585516.5419383687
+      "p1": 2703.225216695605,
+      "p5": 5530.179693975149,
+      "p25": 16451.52358642736,
+      "p50": 36633.4956828798,
+      "p75": 83704.37282502055,
+      "p95": 274670.8225575108,
+      "p99": 584764.7494253005
     }
   },
-  "wall_time_s": 4814.044693231583,
+  "wall_time_s": 8346.907543897629,
   "observed_s12_uK4": 1281.774266,
   "p_value": {
     "definition": "(1 + #{realizations with S_1/2 <= observed}) / (N + 1)",
-    "count_at_or_below_observed": 99,
-    "p": 0.000999990000099999,
-    "p_in_percent": 0.09999900000999991,
-    "binomial_sigma_p": 9.944848515179615e-05,
-    "binomial_sigma_p_in_percent": 0.009944848515179615,
+    "count_at_or_below_observed": 245,
+    "p": 0.0009839960640157439,
+    "p_in_percent": 0.09839960640157439,
+    "binomial_sigma_p": 6.257896668147194e-05,
+    "binomial_sigma_p_in_percent": 0.0062578966681471945,
     "comparison": "Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9: S_1/2 = 1281.8 uK^4, tail fraction 0.101 percent"
-  }
+  },
+  "checkpoint_history": [
+    {
+      "realizations": 2000,
+      "count_at_or_below_observed": 1,
+      "p": 0.0009995002498750624,
+      "p_in_percent": 0.09995002498750624,
+      "binomial_sigma_p": 0.0004996251717852,
+      "binomial_sigma_p_in_percent": 0.049962517178519995,
+      "median_uK4": 36496.915209841114,
+      "elapsed_s": 65.30624794960022
+    },
+    {
+      "realizations": 5000,
+      "count_at_or_below_observed": 4,
+      "p": 0.0009998000399920016,
+      "p_in_percent": 0.09998000399920016,
+      "binomial_sigma_p": 0.0003997600159839968,
+      "binomial_sigma_p_in_percent": 0.03997600159839968,
+      "median_uK4": 36223.39905716507,
+      "elapsed_s": 130.5797634124756
+    },
+    {
+      "realizations": 10000,
+      "count_at_or_below_observed": 9,
+      "p": 0.000999900009999,
+      "p_in_percent": 0.0999900009999,
+      "binomial_sigma_p": 0.0002998349861127123,
+      "binomial_sigma_p_in_percent": 0.02998349861127123,
+      "median_uK4": 36309.059026219074,
+      "elapsed_s": 327.0712962150574
+    },
+    {
+      "realizations": 20000,
+      "count_at_or_below_observed": 19,
+      "p": 0.000999950002499875,
+      "p_in_percent": 0.0999950002499875,
+      "binomial_sigma_p": 0.00021783050720316434,
+      "binomial_sigma_p_in_percent": 0.021783050720316433,
+      "median_uK4": 36455.14364517835,
+      "elapsed_s": 653.253431558609
+    }
+  ]
 }

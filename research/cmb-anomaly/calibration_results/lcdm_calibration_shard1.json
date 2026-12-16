@@ -42,7 +42,7 @@
       "p99": 574951.2506927607
     }
   },
-  "wall_time_s": 6965.034482240677,
+  "wall_time_s": 7204.833410739899,
   "observed_s12_uK4": 1281.774266,
   "p_value": {
     "definition": "(1 + #{realizations with S_1/2 <= observed}) / (N + 1)",
@@ -52,5 +52,47 @@
     "binomial_sigma_p": 6.346576652580025e-05,
     "binomial_sigma_p_in_percent": 0.006346576652580024,
     "comparison": "Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9: S_1/2 = 1281.8 uK^4, tail fraction 0.101 percent"
-  }
+  },
+  "checkpoint_history": [
+    {
+      "realizations": 2000,
+      "count_at_or_below_observed": 5,
+      "p": 0.0029985007496251873,
+      "p_in_percent": 0.29985007496251875,
+      "binomial_sigma_p": 0.0011160775329398947,
+      "binomial_sigma_p_in_percent": 0.11160775329398948,
+      "median_uK4": 37024.367184272734,
+      "elapsed_s": 58.019551038742065
+    },
+    {
+      "realizations": 5000,
+      "count_at_or_below_observed": 8,
+      "p": 0.001799640071985603,
+      "p_in_percent": 0.1799640071985603,
+      "binomial_sigma_p": 0.0005651196715106801,
+      "binomial_sigma_p_in_percent": 0.05651196715106801,
+      "median_uK4": 37104.686563479416,
+      "elapsed_s": 115.2127058506012
+    },
+    {
+      "realizations": 10000,
+      "count_at_or_below_observed": 14,
+      "p": 0.0014998500149985001,
+      "p_in_percent": 0.14998500149985,
+      "binomial_sigma_p": 0.00037386634429105925,
+      "binomial_sigma_p_in_percent": 0.037386634429105926,
+      "median_uK4": 37139.32449304969,
+      "elapsed_s": 291.9219763278961
+    },
+    {
+      "realizations": 20000,
+      "count_at_or_below_observed": 22,
+      "p": 0.0011499425028748563,
+      "p_in_percent": 0.11499425028748562,
+      "binomial_sigma_p": 0.0002343800470646313,
+      "binomial_sigma_p_in_percent": 0.02343800470646313,
+      "median_uK4": 36975.36281026011,
+      "elapsed_s": 597.7180211544037
+    }
+  ]
 }

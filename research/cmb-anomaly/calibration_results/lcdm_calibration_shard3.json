@@ -30,19 +30,19 @@
   "s12_statistics": {
     "mean_uK4": 75889.01240342579,
     "std_uK4": 121224.90693643849,
-    "min_uK4": 273.86718754025344,
+    "min_uK4": 273.86718754025355,
     "max_uK4": 3366026.55852364,
     "percentiles_uK4": {
-      "p1": 2751.943464367206,
-      "p5": 5574.5053624346965,
-      "p25": 16558.16457883848,
-      "p50": 36829.904919580746,
+      "p1": 2751.943464367207,
+      "p5": 5574.505362434692,
+      "p25": 16558.164578838478,
+      "p50": 36829.90491958077,
       "p75": 84031.39035119339,
       "p95": 275055.9967633329,
       "p99": 589154.4101152538
     }
   },
-  "wall_time_s": 7079.470794677734,
+  "wall_time_s": 11442.637660503387,
   "observed_s12_uK4": 1281.774266,
   "p_value": {
     "definition": "(1 + #{realizations with S_1/2 <= observed}) / (N + 1)",
@@ -52,5 +52,47 @@
     "binomial_sigma_p": 6.270642326885606e-05,
     "binomial_sigma_p_in_percent": 0.006270642326885606,
     "comparison": "Copi et al. (2015) Table 1, WMAP V 9yr + KQ75y9: S_1/2 = 1281.8 uK^4, tail fraction 0.101 percent"
-  }
+  },
+  "checkpoint_history": [
+    {
+      "realizations": 2000,
+      "count_at_or_below_observed": 1,
+      "p": 0.0009995002498750624,
+      "p_in_percent": 0.09995002498750624,
+      "binomial_sigma_p": 0.0004996251717852,
+      "binomial_sigma_p_in_percent": 0.049962517178519995,
+      "median_uK4": 37223.07138651882,
+      "elapsed_s": 92.17414689064026
+    },
+    {
+      "realizations": 5000,
+      "count_at_or_below_observed": 5,
+      "p": 0.0011997600479904018,
+      "p_in_percent": 0.11997600479904018,
+      "binomial_sigma_p": 0.0004469005526620078,
+      "binomial_sigma_p_in_percent": 0.04469005526620078,
+      "median_uK4": 37314.31464587989,
+      "elapsed_s": 183.79196119308472
+    },
+    {
+      "realizations": 10000,
+      "count_at_or_below_observed": 9,
+      "p": 0.000999900009999,
+      "p_in_percent": 0.0999900009999,
+      "binomial_sigma_p": 0.0002998349861127123,
+      "binomial_sigma_p_in_percent": 0.02998349861127123,
+      "median_uK4": 37012.26560834382,
+      "elapsed_s": 459.62487053871155
+    },
+    {
+      "realizations": 20000,
+      "count_at_or_below_observed": 24,
+      "p": 0.0012499375031248437,
+      "p_in_percent": 0.12499375031248437,
+      "binomial_sigma_p": 0.0002447897212903966,
+      "binomial_sigma_p_in_percent": 0.02447897212903966,
+      "median_uK4": 36505.90939228497,
+      "elapsed_s": 917.1080431938171
+    }
+  ]
 }
