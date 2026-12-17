@@ -170,6 +170,55 @@ class TestJointStatistic:
         assert more.tolist() == [False, False, True, True]
 
 
+class TestTheOptimizedPath:
+    """The optimized per-realization path must be numerically identical to
+    the straightforward one.
+
+    The optimization removed three duplicated monopole/dipole fits and two
+    duplicated C_ell computations per realization. If any of them had been
+    a semantic change rather than pure deduplication, the statistics would
+    silently drift away from the repository's reference estimator, which is
+    validated against official PolSpice. This pins that they did not.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def setup(cls):
+        np.random.seed(31)
+        nside = 32
+        mask = np.ones(12 * nside * nside)
+        mask[: mask.size // 4] = 0.0
+        sky = np.random.normal(size=mask.size)
+        ctx = JointContext(mask, 20, 60)
+        return sky, mask, ctx
+
+    def test_the_optimized_path_matches_the_reference_estimator(self, setup):
+        sky, mask, ctx = setup
+        optimized = statistics_for_map(sky, mask, 20, 60, ctx)
+
+        # The reference path: the repository's own estimator, plus the
+        # repository's own corrected_cl for the variance.
+        import run_lcdm_calibration as rlc
+        from decompose_s12 import corrected_cl
+
+        cleaned = rlc.remove_retained_monopole_dipole(sky, mask)[0]
+        s12_ref = rlc.estimate_s12(sky, mask, lmax=20, internal_lmax=60)
+        cut_cl, _, _ = corrected_cl(cleaned, mask, 20, 60, mask_cl=ctx.mask_cl)
+        ells = np.arange(21)
+        weights = (2.0 * ells + 1.0) / (4.0 * np.pi)
+        variance_ref = float(np.sum(weights[2:21] * cut_cl[2:21]))
+
+        assert optimized["s12_uK4"] == pytest.approx(s12_ref, rel=1e-12)
+        assert optimized["low_l_variance_uK2"] == pytest.approx(variance_ref, rel=1e-12)
+
+    def test_the_optimized_path_is_deterministic(self, setup):
+        sky, mask, ctx = setup
+        a = statistics_for_map(sky, mask, 20, 60, ctx)
+        b = statistics_for_map(sky, mask, 20, 60, ctx)
+        for key in a:
+            assert a[key] == b[key]
+
+
 class TestTheQOExclusion:
     def test_the_qo_alignment_is_not_in_the_joint_statistic(self):
         """It is measured and reported, but excluded from the calibrated
