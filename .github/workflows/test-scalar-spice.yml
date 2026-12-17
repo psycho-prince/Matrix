@@ -7,23 +7,39 @@ on:
     paths:
       - research/cmb-anomaly/scalar_spice.py
       - research/cmb-anomaly/polspice_runner.py
+      - research/cmb-anomaly/qo_axis.py
+      - research/cmb-anomaly/joint_anomaly_statistics.py
+      - research/cmb-anomaly/decompose_s12.py
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
       - tests/test_lcdm_spectrum.py
       - tests/test_lcdm_merge.py
+      - tests/test_qo_axis.py
+      - tests/test_joint_statistics.py
+      - tests/test_phase8_report_consistency.py
       - research/cmb-anomaly/run_lcdm_calibration.py
       - research/cmb-anomaly/merge_lcdm_calibration.py
+      - research/cmb-anomaly/observational-evidence-phase-8-lambda-cdm-calibration.md
+      - research/cmb-anomaly/calibration_results/joint_anomaly_statistics.json
       - .github/workflows/test-scalar-spice.yml
   pull_request:
     paths:
       - research/cmb-anomaly/scalar_spice.py
       - research/cmb-anomaly/polspice_runner.py
+      - research/cmb-anomaly/qo_axis.py
+      - research/cmb-anomaly/joint_anomaly_statistics.py
+      - research/cmb-anomaly/decompose_s12.py
       - tests/test_scalar_spice.py
       - tests/test_polspice_runner.py
       - tests/test_lcdm_spectrum.py
       - tests/test_lcdm_merge.py
+      - tests/test_qo_axis.py
+      - tests/test_joint_statistics.py
+      - tests/test_phase8_report_consistency.py
       - research/cmb-anomaly/run_lcdm_calibration.py
       - research/cmb-anomaly/merge_lcdm_calibration.py
+      - research/cmb-anomaly/observational-evidence-phase-8-lambda-cdm-calibration.md
+      - research/cmb-anomaly/calibration_results/joint_anomaly_statistics.json
       - .github/workflows/test-scalar-spice.yml
   workflow_dispatch:
 
@@ -53,3 +69,22 @@ jobs:
           python tests/test_polspice_runner.py -v
           python -m pytest tests/test_lcdm_spectrum.py -v
           python -m pytest tests/test_lcdm_merge.py -v
+      - name: Run the joint anomaly statistics tests
+        run: |
+          mkdir -p research
+          touch research/__init__.py
+          cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
+          python -m pytest tests/test_qo_axis.py -v
+          python -m pytest tests/test_joint_statistics.py -v
+      - name: Run the report consistency tests
+        run: |
+          mkdir -p research
+          touch research/__init__.py
+          cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
+          python -m pytest tests/test_phase8_report_consistency.py -v
+      - name: Run the whole test suite
+        run: |
+          mkdir -p research
+          touch research/__init__.py
+          cp research/cmb-anomaly/scalar_spice.py research/cmb_anomaly_scalar.py
+          python -m pytest tests/ -q
