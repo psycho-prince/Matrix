@@ -71,10 +71,15 @@ def s12_quadratic_matrix(lmax: int, order: int = 1024) -> np.ndarray:
 
 
 def corrected_cl(temp_masked_uK: np.ndarray, mask: np.ndarray,
-                 lmax: int, internal_lmax: int):
-    """The mask-corrected C_ell the estimator itself uses."""
+                 lmax: int, internal_lmax: int, mask_cl: np.ndarray | None = None):
+    """The mask-corrected C_ell the estimator itself uses.
+
+    The mask's own C_ell is constant across a Monte Carlo ensemble, so it
+    can be passed in to avoid recomputing it for every realization.
+    """
     map_cl = hp.anafast(temp_masked_uK * mask, lmax=internal_lmax, iter=0, pol=False)
-    mask_cl = hp.anafast(mask, lmax=internal_lmax, iter=0, pol=False)
+    if mask_cl is None:
+        mask_cl = hp.anafast(mask, lmax=internal_lmax, iter=0, pol=False)
     order = max(2 * (internal_lmax + 1), 1024)
     mu, weights = ss._cached_leggauss(order)
     xi = ss.scalar_mask_corrected_xi(map_cl, mask_cl, mu)

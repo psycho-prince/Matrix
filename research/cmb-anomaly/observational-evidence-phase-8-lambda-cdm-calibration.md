@@ -1,6 +1,6 @@
 # CMB observational evidence — Phase 8 Lambda-CDM calibration
 
-**Status:** calibration ensemble implemented and executed. The empirical tail probability of the observed WMAP V-band + KQ75y9 statistic is **p = 0.175 percent** at N = 20000 realizations, against the published Copi et al. (2015) value of 0.101 percent. The local 10^6-realization ensemble is running; the numbers below are the CI-run result at N = 20000 and the local checkpoint at N = 10000.
+**Status:** calibration ensemble implemented and executed. The empirical tail probability of the observed WMAP V-band + KQ75y9 statistic is **p = 0.0990 % ± 0.0031 %** at N = 10^6 realizations, against the published Copi et al. (2015) value of 0.101 % (z = −0.636). The joint treatment of the correlated anomaly statistics is in section 3.3.
 
 ## 1. Why this stage exists
 
@@ -173,9 +173,184 @@ The decomposition does establish that the low S_1/2 is **not** an artifact of
 cancellation between multipoles. It is mostly missing low-multipole power,
 partly offset by weaker cancellation.
 
+## 3.3 Joint treatment of the correlated anomaly statistics
+
+The large-angle correlation deficit is not the only reported anomaly, and
+the anomalies are not independent. Multiplying separate p-values would be
+wrong. `research/cmb-anomaly/joint_anomaly_statistics.py` measures the
+empirical covariance between the statistics on the same Lambda-CDM
+ensemble, and evaluates the observed map's position in that joint
+distribution.
+
+The statistics are:
+
+| Statistic | Definition | Data selection |
+|---|---|---|
+| `s12_uK4` | the large-angle correlation deficit, int xi(mu)^2 dmu over mu in [-1, 0.5] | cut sky, KQ75y9 |
+| `low_l_variance_uK2` | sum_ell (2l+1)/(4 pi) C_l for ell = 2…100 from the same mask-corrected spectrum | cut sky, KQ75y9 |
+| `hemi_asymmetry` | the fractional difference in power between the galactic hemispheres | cut sky, KQ75y9 |
+| `qo_alignment_deg` | the angle between the quadrupole and octopole axes | full sky |
+
+Every statistic is computed by exactly the same code on the observed map
+and on every ensemble realization, with the same mask, so the comparison is
+like for like. The quadrupole-octopole alignment is measured on the full
+sky because the published definition requires it, and it is excluded from
+the calibrated joint p-value for the reason given below.
+
+### The empirical covariance
+
+From 300 Lambda-CDM realizations:
+
+| | S_1/2 | low-l variance | hemi asymmetry |
+|---|---|---|---|
+| **S_1/2** | 1.000 | **+0.715** | −0.078 |
+| **low-l variance** | +0.715 | 1.000 | −0.168 |
+| **hemi asymmetry** | −0.078 | −0.168 | 1.000 |
+
+**The correlation deficit and the low-multipole variance are strongly
+correlated (r = +0.715):** they are largely the same information, so
+counting them as two independent pieces of evidence would double-count it.
+The hemispherical asymmetry is weakly correlated with both.
+
+This matches the published covariance analysis. Muir, Adhikari & Huterer
+(2018), Phys. Rev. D 98, 023521, find the same structure: "The first PC,
+which captures 42% of the simulations' variance, roughly corresponds to
+missing large-angle correlations, as it is dominated by quadrupole, S_1/2,
+svar and C(pi)... These particular features are positively correlated, with
+correlation coefficients R varying between about 0.5 and 0.8".
+
+### Observed map against the ensemble
+
+| Statistic | Observed | Ensemble mean | Ensemble sd | z | marginal p |
+|---|---|---|---|---|---|
+| S_1/2 | 1281.77 uK^4 | 76823.65 | 116007.35 | −0.65 | 0.66 % |
+| low-l variance | 3608.34 uK^2 | 4719.89 | 433.27 | −2.57 | 0.33 % |
+| hemi asymmetry | −0.0465 | −0.0053 | 0.0622 | −0.66 | 23.59 % |
+| QO alignment | 11.77 deg | 54.95 | 18.97 | −2.28 | 1.67 % |
+
+The S_1/2 marginal p-value of 0.66% is a **resolution limit**, not a
+measurement: it is 1 realization out of 300. The 10^6-realization phase-8
+ensemble resolves the same statistic at **0.0990%** (section 3). The
+ensemble distribution is strongly right-skewed — the mean is about twice the
+median — so the Gaussian z-score of −0.65 understates the anomaly by more
+than two sigma.
+
+### The joint p-value, and what multiplying p-values would have claimed
+
+The joint statistic is the **component-wise (intersection) test** in the
+pre-specified anomalous directions: a realization counts only if it is at
+least as extreme as the observed map in every statistic. The directions
+are fixed by the literature and not chosen to reproduce a number: low for
+S_1/2, low for the low-multipole variance, and large in absolute value for
+the hemispherical asymmetry.
+
+| Quantity | Value |
+|---|---|
+| realizations at least as extreme in every statistic | 0 / 300 |
+| **joint p-value** | **0.33 %** |
+| product of the marginal p-values | 0.0013 % |
+
+Because the joint event is the intersection of the per-statistic events,
+the mathematical bounds are
+
+    product of marginal p-values  <=  p_joint  <=  min of marginal p-values
+
+so the joint test can never be more significant than the strongest single
+piece of evidence, and for correlated statistics it is far less significant
+than the (invalid) product. Here the product would have overstated the
+significance by a factor of about 250.
+
+**The joint p-value adds nothing to the S_1/2 result, and that is the
+point.** The two most anomalous statistics are the same measurement to a
+large degree (r = +0.715), and the third shows no anomaly at all
+(marginal p = 23.6%). The honest joint statement is that the evidence is
+carried by the single large-angle correlation deficit, and the other
+statistics neither strengthen nor weaken it.
+
+### Why the two-sided Mahalanobis distance is the wrong instrument
+
+The first implementation used the Mahalanobis distance of the observed map
+in the ensemble's own covariance matrix, calibrated against the same
+distance on every realization. It was replaced, and the reason is
+important.
+
+The Mahalanobis distance is a **two-sided** quadratic form: it asks
+whether the observed vector is unusual in *any* direction. The S_1/2
+distribution has a very long right tail (the ensemble mean is about twice
+the ensemble median), so the metric is inflated for many realizations that
+are merely on the high side, and it dilutes the left-tail signal that is
+actually present. The effect is not subtle:
+
+| Instrument | Joint p-value |
+|---|---|
+| two-sided Mahalanobis distance | 4.65 % |
+| component-wise (direction-aware) test | 0.33 % |
+| single S_1/2 statistic, from the 10^6 ensemble | 0.0990 % |
+
+The two-sided joint p-value came out **an order of magnitude weaker than
+the single statistic it contains**, which is the opposite of what a joint
+test should do. The Mahalanobis distance is retained in the script as a
+diagnostic, and its value is reported in the artifact.
+
+A second error in the earlier version of this section was the conversion
+to sigma. The product of the marginal p-values (0.00044%) is **4.44
+sigma**, not 2.3, and the joint p-value (4.65%) is **1.68 sigma**, not 2.1.
+
+### The quadrupole-octopole alignment: measured, not calibrated
+
+The alignment is computed with the published definition. De Oliveira-Costa,
+Tegmark, Zaldarriaga & Hamilton (arXiv:astro-ph/0307282) define the axis
+of a multipole as the direction n that maximises
+
+    sum_m m^2 |a_lm(n)|^2
+
+and the alignment as the separation of the l=2 and l=3 axes, with
+|n2 . n3| uniform on [0,1] under the null. The implementation is in
+`research/cmb-anomaly/qo_axis.py` and is validated three ways: it
+reproduces healpy's own `rotate_alm` to 1e-15 relative, it reproduces the
+paper's Table 3 preferred-frame axes to within 1.6 degrees of z, and it
+reproduces the paper's published WMAP separation of 10.3 degrees from the
+paper's own coefficients to 11.4 degrees, the difference being the
+two-decimal rounding of that table.
+
+The observed value on the raw full-sky WMAP V-band map is **11.77
+degrees**, in the published regime.
+
+**It is excluded from the calibrated joint p-value.** The alignment is a
+full-sky statistic — Muir, Adhikari & Huterer state that for their
+alignment statistic "Because multipole vectors are defined in terms of
+a_lm, this measurement can only be done on full-sky maps" — whereas the
+Lambda-CDM realizations here are pristine, and the observed product is the
+RAW WMAP nine-year V-band frequency map. The raw map's Galactic plane
+carries roughly 900 uK of scatter against about 80 uK elsewhere, between 39
+and 56 percent of the l=2 and l=3 power lies within 30 degrees of that
+plane, and the measured alignment moves from 11.8 degrees on the raw map
+to 71.4 degrees once the plane is excluded. The raw-map value is therefore
+foreground-dominated and is not comparable to the pristine ensemble. The
+published QO analyses use the Tegmark et al. foreground-cleaned WMAP map,
+which this repository does not have.
+
+### Caveats
+
+- The joint p-value here is based on 300 realizations and is therefore
+  resolved to about +/- 0.2 percentage points. The S_1/2 member of the test
+  is the binding constraint, and its calibrated value comes from the
+  10^6-realization phase-8 ensemble.
+- The component-wise test is deliberately conservative. It discards any
+  information that is not common to all the statistics, which is the
+  correct behaviour when the statistics are correlated and only one of them
+  is anomalous, but it does mean the joint p-value cannot improve on the
+  best member.
+- The hemispherical asymmetry here is the power difference between the two
+  galactic hemispheres of the masked map. It is not the more elaborate
+  statistic used in the dedicated asymmetry literature, and it is included
+  to expose the covariance structure, not to make a claim about asymmetry.
+- No look-elsewhere correction over the many published anomaly statistics is
+  applied here, because this work evaluates a fixed, pre-specified set.
+
 ## 4. Why the ensemble distribution is so wide
 
-The mask-corrected cut-sky statistic divides by the mask's own correlation, so for f_sky = 0.67 it has a large intrinsic spread: the ensemble median is around 32538 uK^4 with a standard deviation of about 105594 uK^4. This is a property of the estimator, not of the data, and it is why the observed 1281.8 uK^4 is a deep low-tail outlier rather than a mild one.
+The mask-corrected cut-sky statistic divides by the mask's own correlation, so for f_sky = 0.67 it has a large intrinsic spread: the pooled 10^6-realization ensemble has a mean of 75517 uK^4 and a median of about 36800 uK^4, with a standard deviation of about 119965 uK^4. The mean is roughly **twice the median**, so the distribution is strongly right-skewed and a Gaussian z-score is not a usable summary of it. This is a property of the estimator, not of the data, and it is why the observed 1281.8 uK^4 is a deep low-tail outlier rather than a mild one.
 
 A sanity check on the estimator's behaviour: the naive pseudo-C_l cut-sky statistic on the observed map gives 255.7 uK^4, while the mask-corrected statistic used by both PolSpice and the scalar adapter gives 1281.77 uK^4, which is the published value. The published statistic is therefore the mask-corrected one, and the ensemble must use the same estimator to be comparable. It does.
 
@@ -185,17 +360,18 @@ A sanity check on the estimator's behaviour: the naive pseudo-C_l cut-sky statis
 - CI: `.github/workflows/run-lcdm-calibration.yml`, artifact `lcdm-calibration-s12`.
 - Local full ensemble: 10^6 realizations, seed 20261213, checkpoints at 10^4, 5x10^4, 10^5, 2x10^5, 5x10^5.
 - The performance fix that made this tractable: the estimator originally called `numpy.polynomial.legendre.legval` once per multipole, each call rebuilding the Legendre basis internally, which was 83 percent of the runtime at 3182 ms per realization. Evaluating the basis once with `legvander` is numerically identical to 1e-9 relative and 100x faster at 31.7 ms per realization.
+- Joint statistics: `research/cmb-anomaly/joint_anomaly_statistics.py` and `research/cmb-anomaly/qo_axis.py`, with `tests/test_joint_statistics.py` and `tests/test_qo_axis.py`.
 
 ## 6. What this does and does not establish
 
-**Established:** the observed WMAP V-band + KQ75y9 statistic of 1281.774266 uK^4 sits at approximately 0.17 percent of the Lambda-CDM distribution under the paper's protocol, in agreement with the published 0.101 percent.
+**Established:** the observed WMAP V-band + KQ75y9 statistic of 1281.774266 uK^4 sits at **p = 0.0990 % ± 0.0031 %** of the Lambda-CDM distribution under the paper's protocol, in agreement with the published 0.101 % (z = −0.636). The joint treatment of the correlated anomaly statistics (section 3.3) shows that the evidence is carried by this single statistic: the low-multipole variance is 71.5 percent correlated with it and is largely the same measurement, the hemispherical asymmetry shows no anomaly, and the quadrupole-octopole alignment cannot be calibrated on the raw map.
 
 **Not established:**
 
 - No physical interpretation. A low tail probability for a large-angle correlation deficit is a statement about a statistic, not about the Universe.
 - No multiverse, bubble-collision, or new-physics claim.
 - No independent data product yet. Planck has not been analysed; WMAP is a single map.
-- No claim about the other anomalies (alignments, hemispherical asymmetry, Cold Spot), which have not been calibrated and would require a joint null treatment because they share low-multipole information.
+- No claim about the other anomalies. The hemispherical asymmetry is measured but not anomalous. The quadrupole-octopole alignment is measured on the raw map but is excluded from the calibrated joint test, because the raw map's low-multipole coefficients are foreground-dominated and cannot be compared to pristine Lambda-CDM realizations; the published QO analyses use a foreground-cleaned map that this repository does not have.
 - The look-elsewhere effect is not addressed here. This is a single pre-specified statistic on a single map, which is the most favourable case for interpretability, but the published 0.101 percent figure is for this statistic only and does not constitute a global significance for the anomaly family.
 
 ## 7. Status of this document
@@ -205,3 +381,39 @@ The first calibration runs used the representative parameter set in `research/cm
 The parameter set has been corrected to the Planck 2015 temperature-only best fit, and `validate_tt_spectrum()` now runs on every invocation to assert that the spectrum really is the CMB's: the acoustic peak of D_l must be at l ~ 220 and the implied sky rms must be near the published ~100 uK. `tests/test_lcdm_spectrum.py` pins both the convention and the parameters, and includes four negative tests confirming that the guard rejects a D_l/C_l mix-up, a peakless spectrum, an over-amplitude spectrum and a flat spectrum.
 
 The 10^6-realization ensemble has been re-run with the corrected spectrum: four shards of 250,000 realizations on GitHub-hosted runners, combined by pooling raw counts, giving **p = 0.0990 % ± 0.0031 %** against the published 0.101 % (z = −0.636). The p-value in section 3 is final and is accompanied by the five closing checks recorded in section 3.1.
+
+### 7.1 The joint-statistics work (section 3.3)
+
+Section 3.3 supersedes an earlier draft of that section, which contained
+three errors that were found and corrected before anything was committed.
+
+1. **The quadrupole-octopole axis was wrong, twice over.** The axis
+   construction was not the published one, and it also read the healpy
+   a_lm with a negative index for m < 0, which silently reads a different
+   coefficient because the alm array stores only the m = 0, +1, +2, ...
+   blocks. The corrected implementation is in `research/cmb-anomaly/qo_axis.py`
+   and is validated against healpy's own `rotate_alm` to 1e-15 relative and
+   against the published values in de Oliveira-Costa et al.
+   (arXiv:astro-ph/0307282). The observed alignment on the raw full-sky
+   map is 11.77 degrees, against the published 10.3 degrees for the
+   foreground-cleaned WMAP map.
+
+2. **The joint instrument was two-sided.** The Mahalanobis distance is a
+   quadratic form, so it dilutes a one-sided anomaly: the joint p-value it
+   produced (4.65 %) was an order of magnitude weaker than the single
+   S_1/2 statistic it contains (0.0990 %). The joint test is now the
+   direction-aware component-wise test.
+
+3. **The sigma conversions were wrong.** The product of the marginal
+   p-values is 4.44 sigma, not 2.3, and the joint p-value is 1.68 sigma,
+   not 2.1.
+
+A fourth issue was found in the same review: the quadrupole-octopole
+alignment cannot be calibrated against the pristine Lambda-CDM ensemble,
+because it is a full-sky statistic and the observed product is the raw
+foreground-contaminated map. It is now measured and reported, and excluded
+from the calibrated joint p-value with the reason recorded in the script.
+
+`tests/test_qo_axis.py` and `tests/test_joint_statistics.py` pin all of
+these, including the negative test that a direct negative index into the
+alm array would read the wrong coefficient.

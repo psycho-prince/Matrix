@@ -199,8 +199,11 @@ The null spectrum is the Planck 2015 **temperature-only** best fit, which is the
 | WMAP DQ-correction lineage | **Resolved from the paper** |
 | Pixel-window / beam convention | **Resolved from the paper** |
 | Lambda-CDM significance calibration | **Executed — p = 0.0990 % ± 0.0031 % (N = 1,000,000); z = −0.636 vs published 0.101 %** |
+| S₁/₂ decomposition (power vs cross-terms) | **Completed — 63.2 % of the deficit is missing power** |
+| Joint treatment of correlated anomaly statistics | **Completed — evidence carried by S₁/₂ alone; low-l variance is r = +0.715 with it** |
+| Published quadrupole-octopole axis | **Implemented and validated — `qo_axis.py`, reproduced to 1e-15 vs healpy** |
 | Planck independent cross-check | **Not started** |
-| Other anomalies (alignments, asymmetry, Cold Spot) | **Not started** |
+| Other anomalies (alignments, asymmetry, Cold Spot) | **Partially — hemispherical asymmetry measured (not anomalous); QO alignment measured but not calibratable on the raw map** |
 | Physical interpretation | **Not started — and not implied** |
 
 ## 10. What is NOT established
@@ -209,16 +212,17 @@ The null spectrum is the Planck 2015 **temperature-only** best fit, which is the
 - That the same anomaly is independently reproduced using Planck data.
 - That the anomaly is evidence of new physics.
 - That any anomaly is caused by bubble collisions or another multiverse-related mechanism.
+- That the anomaly family is jointly significant. The joint treatment (Phase 8 §3.3) shows the opposite: the low-multipole variance is 71.5 % correlated with S₁/₂ and is largely the same measurement, the hemispherical asymmetry shows no anomaly, and the quadrupole-octopole alignment is measured but cannot be calibrated against a pristine ensemble on the foreground-contaminated raw map. The evidence is carried by S₁/₂ alone.
 
 The WMAP \(S_{1/2}\) benchmark has been reproduced. A reproduced benchmark is a **methodological** result: it shows the analysis pipeline is correct. It is not, by itself, a statement about the Universe.
 
 ## 11. Recommended next execution sequence
 
-1. **Complete the Lambda-CDM calibration ensemble** at 10⁶ realizations and record the final empirical p-value with convergence checks. *(Calibration is implemented and running; the CI-run result at N = 20000 is p = 0.175 % ± 0.029 %.)*
+1. **Complete the Lambda-CDM calibration ensemble** at 10⁶ realizations and record the final empirical p-value with convergence checks. *(Done: p = 0.0990 % ± 0.0031 % at N = 1,000,000, with five closing checks recorded in Phase 8 §3.1.)*
 2. **Acquire and analyse Planck data** — PR3/PR4 temperature maps, masks and beams, with a manifest recording filenames, release, units, Nside, beam, mask and checksums; the same preprocessing and estimator.
 3. **Treat the Planck result as an independent data product**, not as a second value to compare for closeness.
-4. **Only then expand to the other anomalies**, with attention to correlated statistics and selection effects.
-5. **Do not** introduce multiverse explanations or publish an anomaly significance beyond what the calibrated null supports. The calibrated 0.101–0.175 % tail is a statement about one pre-specified statistic on one map; it is not a global significance for the anomaly family, and it says nothing about the physical origin.
+4. **Obtain a foreground-cleaned WMAP map** if the quadrupole-octopole alignment is to enter a calibrated joint treatment. The raw LAMBDA V-band product is foreground-dominated at ℓ = 2, 3; the published analyses use the Tegmark et al. cleaned map, which this repository does not have.
+5. **Do not** introduce multiverse explanations or publish an anomaly significance beyond what the calibrated null supports. The calibrated 0.099 % tail is a statement about one pre-specified statistic on one map; it is not a global significance for the anomaly family, and it says nothing about the physical origin.
 
 ## 12. Repository navigation
 
