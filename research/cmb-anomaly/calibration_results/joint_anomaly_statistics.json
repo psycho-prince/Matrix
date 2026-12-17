@@ -1,0 +1,78 @@
+{
+  "protocol": "joint anomaly statistics with the empirical ensemble covariance",
+  "f_sky": 0.6722462972005209,
+  "nside": 128,
+  "lmax": 100,
+  "internal_lmax": 383,
+  "realizations": 30000,
+  "seed": 20261213,
+  "observed": {
+    "s12_uK4": 1281.77396803778,
+    "low_l_variance_uK2": 3608.3428714707925,
+    "hemi_asymmetry": -0.04653975814697895,
+    "qo_alignment_deg": 11.770928480383809
+  },
+  "ensemble_mean": {
+    "s12_uK4": 74849.36722410072,
+    "low_l_variance_uK2": 4711.229428780647,
+    "hemi_asymmetry": -0.002693811834838728,
+    "qo_alignment_deg": 57.342597971997826
+  },
+  "ensemble_sd": {
+    "s12_uK4": 115638.46492960358,
+    "low_l_variance_uK2": 405.60322885535084,
+    "hemi_asymmetry": 0.06300002716195116,
+    "qo_alignment_deg": 21.60476200073639
+  },
+  "marginal_p_percent": {
+    "s12_uK4": 0.11999600013332888,
+    "low_l_variance_uK2": 0.0033332222259258026,
+    "hemi_asymmetry": 45.23182560581314
+  },
+  "marginal_extreme_counts": {
+    "s12_uK4": 35,
+    "low_l_variance_uK2": 0,
+    "hemi_asymmetry": 13569
+  },
+  "correlation_matrix": [
+    [
+      1.0,
+      0.6749490477480727,
+      -0.027846489546202696
+    ],
+    [
+      0.6749490477480729,
+      1.0,
+      -0.010563636835610278
+    ],
+    [
+      -0.027846489546202696,
+      -0.010563636835610277,
+      0.9999999999999998
+    ]
+  ],
+  "statistic_names": [
+    "s12_uK4",
+    "low_l_variance_uK2",
+    "hemi_asymmetry"
+  ],
+  "all_measured_statistic_names": [
+    "s12_uK4",
+    "low_l_variance_uK2",
+    "hemi_asymmetry",
+    "qo_alignment_deg"
+  ],
+  "anomalous_direction": {
+    "s12_uK4": -1,
+    "low_l_variance_uK2": -1,
+    "hemi_asymmetry": 0
+  },
+  "product_of_marginal_p_percent": 1.8091524120615523e-06,
+  "joint_statistic": "component-wise (intersection) test in the pre-specified anomalous directions",
+  "joint_extreme_count": 0,
+  "joint_p_percent": 0.0033332222259258026,
+  "mahalanobis_d2_observed": 10.496066685190398,
+  "mahalanobis_p_percent": 3.2032265591146962,
+  "mahalanobis_above_count": 960,
+  "qo_alignment_excluded_reason": "The quadrupole-octopole alignment is a full-sky statistic: it is defined on the a_lm of the unmasked sky, and Muir, Adhikari & Huterer (2018), Phys. Rev. D 98, 023521, state that for their alignment statistic that 'Because multipole vectors are defined in terms of a_lm, this measurement can only be done on full-sky maps.' The Lambda-CDM realizations used here are pristine, whereas the observed product is the RAW WMAP nine-year V-band frequency map, whose Galactic plane carries roughly 900 uK of scatter against about 80 uK elsewhere. Between 39 and 56 percent of the l=2 and l=3 power of the raw map lies within 30 degrees of the Galactic plane, and the measured alignment moves from 11.8 degrees on the raw map to 71.4 degrees once the plane is excluded. The raw-map value is therefore foreground-dominated and is not comparable to the pristine ensemble, so it is reported as a measurement but excluded from the calibrated joint p-value. The published QO analyses use the Tegmark et al. foreground-cleaned WMAP map, which this repository does not have."
+}

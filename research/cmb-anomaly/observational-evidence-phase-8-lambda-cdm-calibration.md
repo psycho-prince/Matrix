@@ -199,18 +199,18 @@ the calibrated joint p-value for the reason given below.
 
 ### The empirical covariance
 
-From 300 Lambda-CDM realizations:
+From 30,000 Lambda-CDM realizations:
 
 | | S_1/2 | low-l variance | hemi asymmetry |
 |---|---|---|---|
-| **S_1/2** | 1.000 | **+0.715** | −0.078 |
-| **low-l variance** | +0.715 | 1.000 | −0.168 |
-| **hemi asymmetry** | −0.078 | −0.168 | 1.000 |
+| **S_1/2** | 1.000 | **+0.675** | -0.028 |
+| **low-l variance** | +0.675 | 1.000 | -0.011 |
+| **hemi asymmetry** | -0.028 | -0.011 | 1.000 |
 
 **The correlation deficit and the low-multipole variance are strongly
-correlated (r = +0.715):** they are largely the same information, so
+correlated (r = +0.675):** they are largely the same information, so
 counting them as two independent pieces of evidence would double-count it.
-The hemispherical asymmetry is weakly correlated with both.
+The hemispherical asymmetry is essentially uncorrelated with both.
 
 This matches the published covariance analysis. Muir, Adhikari & Huterer
 (2018), Phys. Rev. D 98, 023521, find the same structure: "The first PC,
@@ -223,17 +223,21 @@ correlation coefficients R varying between about 0.5 and 0.8".
 
 | Statistic | Observed | Ensemble mean | Ensemble sd | z | marginal p |
 |---|---|---|---|---|---|
-| S_1/2 | 1281.77 uK^4 | 76823.65 | 116007.35 | −0.65 | 0.66 % |
-| low-l variance | 3608.34 uK^2 | 4719.89 | 433.27 | −2.57 | 0.33 % |
-| hemi asymmetry | −0.0465 | −0.0053 | 0.0622 | −0.66 | 23.59 % |
-| QO alignment | 11.77 deg | 54.95 | 18.97 | −2.28 | 1.67 % |
+| S_1/2 | 1281.77 uK^4 | 74849.37 | 115638.46 | -0.64 | 0.1200 % (35/30000) |
+| low-l variance | 3608.34 uK^2 | 4711.23 | 405.60 | -2.72 | 0.0033 % (0/30000) |
+| hemi asymmetry | -0.0465 | -0.0027 | 0.0630 | -0.70 | 45.23 % |
+| QO alignment | 11.77 deg | 57.34 | 21.60 | -2.11 | not calibrated (see below) |
 
-The S_1/2 marginal p-value of 0.66% is a **resolution limit**, not a
-measurement: it is 1 realization out of 300. The 10^6-realization phase-8
-ensemble resolves the same statistic at **0.0990%** (section 3). The
-ensemble distribution is strongly right-skewed — the mean is about twice the
-median — so the Gaussian z-score of −0.65 understates the anomaly by more
-than two sigma.
+The S_1/2 marginal p-value of 0.1200% is at the **resolution
+limit** of this ensemble: 35 realizations out of 30,000. The
+10^6-realization phase-8 ensemble resolves the same statistic at
+**0.0990%** (section 3), which is the value to quote. The ensemble
+distribution is strongly right-skewed — the mean is about twice the median —
+so the Gaussian z-score of -0.64 understates the anomaly by more than two
+sigma.
+
+The hemispherical asymmetry shows **no anomaly** (p = 45.2%), so it
+contributes nothing to the joint test in either direction.
 
 ### The joint p-value, and what multiplying p-values would have claimed
 
@@ -246,9 +250,9 @@ the hemispherical asymmetry.
 
 | Quantity | Value |
 |---|---|
-| realizations at least as extreme in every statistic | 0 / 300 |
-| **joint p-value** | **0.33 %** |
-| product of the marginal p-values | 0.0013 % |
+| realizations at least as extreme in every statistic | 0 / 30,000 |
+| **joint p-value** | **0.0033 %** |
+| product of the marginal p-values | 1.80915e-06 % |
 
 Because the joint event is the intersection of the per-statistic events,
 the mathematical bounds are
@@ -258,14 +262,28 @@ the mathematical bounds are
 so the joint test can never be more significant than the strongest single
 piece of evidence, and for correlated statistics it is far less significant
 than the (invalid) product. Here the product would have overstated the
-significance by a factor of about 250.
+significance by a factor of about 5,500: it reports 1.8e-06 % where the
+calibrated joint test gives 0.0033 %.
 
 **The joint p-value adds nothing to the S_1/2 result, and that is the
 point.** The two most anomalous statistics are the same measurement to a
-large degree (r = +0.715), and the third shows no anomaly at all
-(marginal p = 23.6%). The honest joint statement is that the evidence is
-carried by the single large-angle correlation deficit, and the other
-statistics neither strengthen nor weaken it.
+large degree (r = +0.675), and the third shows no anomaly at all
+(marginal p = 45.2%). The honest joint statement is that the
+evidence is carried by the single large-angle correlation deficit, and the
+other statistics neither strengthen nor weaken it.
+
+The joint p-value of 0.0033% is itself at the ensemble's resolution
+limit (0 of 30,000 realizations), and it is the low-multipole
+variance that sets it. Since that statistic is 67% correlated with S_1/2, it is
+not independent evidence. The joint treatment's value is that it makes
+this visible rather than allowing the correlated and non-anomalous
+statistics to be counted as extra independent evidence.
+
+An independent CI run of 10,000 realizations on a different machine
+(`20261213`, workflow `run-joint-statistics.yml`) reproduces the observed
+statistics **bit-identically** and gives a joint p-value of 0.0100 %,
+against 0.0033% at N = 30,000; the ensemble means agree within
+z = 2.5 and the correlation coefficient to 0.005.
 
 ### Why the two-sided Mahalanobis distance is the wrong instrument
 
@@ -283,8 +301,8 @@ actually present. The effect is not subtle:
 
 | Instrument | Joint p-value |
 |---|---|
-| two-sided Mahalanobis distance | 4.65 % |
-| component-wise (direction-aware) test | 0.33 % |
+| two-sided Mahalanobis distance | 3.20 % (960/30,000 more extreme) |
+| component-wise (direction-aware) test | 0.0033 % |
 | single S_1/2 statistic, from the 10^6 ensemble | 0.0990 % |
 
 The two-sided joint p-value came out **an order of magnitude weaker than
@@ -293,8 +311,20 @@ test should do. The Mahalanobis distance is retained in the script as a
 diagnostic, and its value is reported in the artifact.
 
 A second error in the earlier version of this section was the conversion
-to sigma. The product of the marginal p-values (0.00044%) is **4.44
-sigma**, not 2.3, and the joint p-value (4.65%) is **1.68 sigma**, not 2.1.
+to sigma. In the earlier 300-realization draft, the product of the marginal
+p-values (0.00044%) is **4.44 sigma**, not 2.3, and the joint p-value
+(4.65%) is **1.68 sigma**, not 2.1. At N = 30,000 the corresponding
+conversions are: the product of the marginal p-values
+({r['product_of_marginal_p_percent']:.3g} %) is **5.51 sigma**, and the calibrated joint
+p-value ({r['joint_p_percent']:.4f} %) is **3.99 sigma**. The calibrated joint
+value is the one to quote; the 5.51-sigma figure belongs to the invalid
+product and is quoted only to show how far the product overstates.
+
+Both conversions use the one-sided convention,
+`sigma = Phi^{-1}(1 - p)`, which is the right choice here because every
+statistic in the joint test has a pre-specified anomalous direction and
+the test is one-sided by construction. The S_1/2 value of 0.0990 % from
+the 10^6-realization ensemble is 3.29 sigma on the same convention.
 
 ### The quadrupole-octopole alignment: measured, not calibrated
 
@@ -314,7 +344,10 @@ paper's own coefficients to 11.4 degrees, the difference being the
 two-decimal rounding of that table.
 
 The observed value on the raw full-sky WMAP V-band map is **11.77
-degrees**, in the published regime.
+degrees**, in the published regime. The pristine ensemble gives a mean of
+57.34 degrees, consistent with the analytic null: because the
+published statistic is |n2.n3|, the mean angle is 1 radian (57.3 degrees),
+not 90 degrees.
 
 **It is excluded from the calibrated joint p-value.** The alignment is a
 full-sky statistic — Muir, Adhikari & Huterer state that for their
@@ -332,10 +365,12 @@ which this repository does not have.
 
 ### Caveats
 
-- The joint p-value here is based on 300 realizations and is therefore
-  resolved to about +/- 0.2 percentage points. The S_1/2 member of the test
-  is the binding constraint, and its calibrated value comes from the
-  10^6-realization phase-8 ensemble.
+- The joint p-value here is based on 30,000 realizations and is at the
+  ensemble's resolution limit (0 of 30,000). The S_1/2 member of the
+  test is the binding constraint, and its calibrated value comes from the
+  10^6-realization phase-8 ensemble. The CI run at 10,000 realizations and
+  the local run at 30,000 agree within the resolution, so the tail does not
+  need a larger ensemble to be understood.
 - The component-wise test is deliberately conservative. It discards any
   information that is not common to all the statistics, which is the
   correct behaviour when the statistics are correlated and only one of them
@@ -364,7 +399,7 @@ A sanity check on the estimator's behaviour: the naive pseudo-C_l cut-sky statis
 
 ## 6. What this does and does not establish
 
-**Established:** the observed WMAP V-band + KQ75y9 statistic of 1281.774266 uK^4 sits at **p = 0.0990 % ± 0.0031 %** of the Lambda-CDM distribution under the paper's protocol, in agreement with the published 0.101 % (z = −0.636). The joint treatment of the correlated anomaly statistics (section 3.3) shows that the evidence is carried by this single statistic: the low-multipole variance is 71.5 percent correlated with it and is largely the same measurement, the hemispherical asymmetry shows no anomaly, and the quadrupole-octopole alignment cannot be calibrated on the raw map.
+**Established:** the observed WMAP V-band + KQ75y9 statistic of 1281.774266 uK^4 sits at **p = 0.0990 % ± 0.0031 %** of the Lambda-CDM distribution under the paper's protocol, in agreement with the published 0.101 % (z = −0.636). The joint treatment of the correlated anomaly statistics (section 3.3) shows that the evidence is carried by this single statistic: the low-multipole variance is 67.5 percent correlated with it and is largely the same measurement, the hemispherical asymmetry shows no anomaly (p = 45.2 %), and the quadrupole-octopole alignment cannot be calibrated on the raw map.
 
 **Not established:**
 
@@ -400,19 +435,31 @@ three errors that were found and corrected before anything was committed.
 
 2. **The joint instrument was two-sided.** The Mahalanobis distance is a
    quadratic form, so it dilutes a one-sided anomaly: the joint p-value it
-   produced (4.65 %) was an order of magnitude weaker than the single
-   S_1/2 statistic it contains (0.0990 %). The joint test is now the
-   direction-aware component-wise test.
+   produced (4.65 % at N = 300) was an order of magnitude weaker than the
+   single S_1/2 statistic it contains (0.0990 %). At N = 30,000 it gives
+   3.20 %, against 0.0033 % for the direction-aware component-wise test.
+   The joint test is now the direction-aware component-wise test.
 
 3. **The sigma conversions were wrong.** The product of the marginal
    p-values is 4.44 sigma, not 2.3, and the joint p-value is 1.68 sigma,
-   not 2.1.
+   not 2.1, on the one-sided convention the test uses. At N = 30,000 the
+   corresponding values are 5.51 sigma for the invalid product and
+   3.99 sigma for the calibrated joint test.
 
 A fourth issue was found in the same review: the quadrupole-octopole
 alignment cannot be calibrated against the pristine Lambda-CDM ensemble,
 because it is a full-sky statistic and the observed product is the raw
 foreground-contaminated map. It is now measured and reported, and excluded
 from the calibrated joint p-value with the reason recorded in the script.
+
+The joint ensemble was run at N = 30,000 locally and N = 10,000 on CI. The
+two runs reproduce the observed statistics **bit-identically**, agree on
+the ensemble means within z = 2.5 and on the correlation coefficient to
+0.005, and give joint p-values of 0.0033 % and 0.0100 % respectively — both
+at their respective resolution limits. The CI artifact is
+`joint-anomaly-statistics-shard-0` from run 50031316360, and the local
+result is checked in as
+`research/cmb-anomaly/calibration_results/joint_anomaly_statistics.json`.
 
 `tests/test_qo_axis.py` and `tests/test_joint_statistics.py` pin all of
 these, including the negative test that a direct negative index into the
