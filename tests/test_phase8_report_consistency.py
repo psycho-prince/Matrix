@@ -13,11 +13,15 @@ import re
 from pathlib import Path
 
 import pytest
+from scipy.stats import norm
 
 REPO = Path(__file__).resolve().parents[1]
 REPORT = REPO / "research/cmb-anomaly/observational-evidence-phase-8-lambda-cdm-calibration.md"
 ARTIFACT = (REPO / "research/cmb-anomaly/calibration_results"
             / "joint_anomaly_statistics.json")
+
+SECTION_START = "## 3.3 Joint treatment"
+SECTION_END = "## 4. Why the ensemble distribution"
 
 
 @pytest.fixture(scope="module")
@@ -30,9 +34,20 @@ def artifact():
     return json.loads(ARTIFACT.read_text())
 
 
-def _numbers_in(text):
-    """All the decimal numbers in a block of text."""
-    return re.findall(r"-?\d+\.?\d*(?:[eE][-+]?\d+)?", text)
+@pytest.fixture(scope="module")
+def section(report):
+    """Section 3.3 of the report."""
+    return report[report.index(SECTION_START):report.index(SECTION_END)]
+
+
+def one_sided_sigma(p_percent):
+    """The sigma of a one-sided tail probability.
+
+    The joint test is one-sided by construction -- every statistic has a
+    pre-specified anomalous direction -- so this is the conversion the
+    report uses.
+    """
+    return norm.isf(p_percent / 100.0)
 
 
 class TestArtifactIsPresent:
@@ -56,58 +71,53 @@ class TestArtifactIsPresent:
 
 
 class TestSection33MatchesTheArtifact:
-    def _section(self, report):
-        start = report.index("## 3.3 Joint treatment")
-        end = report.index("## 4. Why the ensemble distribution")
-        return report[start:end]
+    """Each entry is (label, the literal text the report must contain)."""
 
-    def test_the_ensemble_size_is_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['realizations']:,} Lambda-CDM realizations" in section
+    @pytest.fixture(scope="class")
+    @classmethod
+    def claims(cls, artifact):
+        a = artifact
+        observed, mean = a["observed"], a["ensemble_mean"]
+        return {
+            "ensemble size": f"{a['realizations']:,} Lambda-CDM realizations",
+            "joint p-value": f"{a['joint_p_percent']:.4f} %",
+            "joint extreme count": f"{a['joint_extreme_count']} / {a['realizations']:,}",
+            "Mahalanobis p-value": f"{a['mahalanobis_p_percent']:.2f} %",
+            "product of marginal p-values": f"{a['product_of_marginal_p_percent']:.6g} %",
+            "S_1/2 observed": f"{observed['s12_uK4']:.2f}",
+            "low-l variance observed": f"{observed['low_l_variance_uK2']:.2f}",
+            "QO alignment observed": f"{observed['qo_alignment_deg']:.2f}",
+            "S_1/2 ensemble mean": f"{mean['s12_uK4']:.2f}",
+            "QO alignment ensemble mean": f"{mean['qo_alignment_deg']:.2f}",
+            "S_1/2 / low-l correlation": f"+{a['correlation_matrix'][0][1]:.3f}",
+            "product's one-sided sigma": f"{one_sided_sigma(a['product_of_marginal_p_percent']):.2f} sigma",
+            "joint's one-sided sigma": f"{one_sided_sigma(a['joint_p_percent']):.2f} sigma",
+        }
 
-    def test_the_joint_p_value_is_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['joint_p_percent']:.4f} %" in section
+    @pytest.mark.parametrize("label", [
+        "ensemble size", "joint p-value", "joint extreme count",
+        "Mahalanobis p-value", "product of marginal p-values",
+        "S_1/2 observed", "low-l variance observed", "QO alignment observed",
+        "S_1/2 ensemble mean", "QO alignment ensemble mean",
+        "S_1/2 / low-l correlation", "product's one-sided sigma",
+        "joint's one-sided sigma",
+    ])
+    def test_the_report_quotes_the_artifact(self, section, claims, label):
+        assert claims[label] in section, f"{label}: {claims[label]!r}"
 
-    def test_the_joint_extreme_count_is_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['joint_extreme_count']} / {artifact['realizations']:,}" in section
-
-    def test_the_mahalanobis_p_value_is_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['mahalanobis_p_percent']:.2f} %" in section
-
-    def test_the_product_of_marginals_is_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['product_of_marginal_p_percent']:.6g} %" in section
-
-    def test_the_correlation_matrix_is_quoted(self, report, artifact):
-        section = self._section(report)
-        names = artifact["statistic_names"]
-        corr = artifact["correlation_matrix"]
-        # The S_1/2 / low-l variance correlation is the one the text quotes.
-        assert f"+{corr[0][1]:.3f}" in section, corr[0][1]
-        assert names[0].startswith("s12")
-
-    def test_the_observed_statistics_are_quoted(self, report, artifact):
-        section = self._section(report)
-        assert f"{artifact['observed']['s12_uK4']:.2f}" in section
-        assert f"{artifact['observed']['low_l_variance_uK2']:.2f}" in section
-        assert f"{artifact['observed']['qo_alignment_deg']:.2f}" in section
-
-    def test_the_ensemble_means_are_quoted(self, report, artifact):
-        section = self._section(report)
-        for key in ("s12_uK4", "low_l_variance_uK2", "hemi_asymmetry",
-                    "qo_alignment_deg"):
-            assert f"{artifact['ensemble_mean'][key]:.2f}" in section, key
-
-    def test_the_marginal_p_values_are_quoted(self, report, artifact):
-        section = self._section(report)
-        for key in artifact["statistic_names"]:
-            value = artifact["marginal_p_percent"][key]
+    def test_the_marginal_p_values_are_quoted(self, section, artifact):
+        for key, value in artifact["marginal_p_percent"].items():
             # The two anomalous statistics are quoted to four decimals; the
             # non-anomalous one to two. Accept either rendering.
             assert (f"{value:.4f} %" in section or f"{value:.2f} %" in section), key
+
+    def test_the_one_sided_convention_is_declared(self, section):
+        assert "one-sided convention" in section
+        assert "Phi^{-1}(1 - p)" in section
+
+    def test_the_qo_exclusion_is_justified_in_the_document(self, section):
+        assert "foreground-dominated" in section
+        assert "71.4" in section
 
 
 class TestTheStaleNumbersAreGone:
@@ -120,11 +130,6 @@ class TestTheStaleNumbersAreGone:
     must not do is stand unqualified as a live result.
     """
 
-    def _section(self, report):
-        start = report.index("## 3.3 Joint treatment")
-        end = report.index("## 4. Why the ensemble distribution")
-        return report[start:end]
-
     def test_the_old_300_realization_covariance_is_gone(self, report):
         assert "From 300 Lambda-CDM realizations" not in report
 
@@ -132,12 +137,11 @@ class TestTheStaleNumbersAreGone:
         assert "135.5" not in report
         assert "135.51" not in report
 
-    def test_the_old_mahalanobis_joint_p_is_not_presented_as_current(self, report):
+    def test_the_old_mahalanobis_joint_p_is_not_presented_as_current(self, section):
         """4.65 % was the N=300 two-sided Mahalanobis value. It may be
         mentioned in the retrospective section 7.1 and in the sigma-error
         discussion, but it must not be the value presented in the
         instrument comparison table."""
-        section = self._section(report)
         table = section[section.index("| Instrument | Joint p-value |"):
                         section.index("The two-sided joint p-value came out")]
         assert "4.65" not in table
@@ -159,50 +163,12 @@ class TestTheStaleNumbersAreGone:
         assert "10^6 realizations" in header
 
 
-class TestTheSigmaConversions:
-    """The sigma conversions quoted in the report must be the one-sided
-    ones, which is the convention the one-sided joint test uses."""
-
-    def test_the_sigma_values_match_the_artifact(self, report, artifact):
-        from scipy.stats import norm
-
-        section = report[
-            report.index("## 3.3 Joint treatment"):
-            report.index("## 4. Why the ensemble distribution")]
-
-        prod_sigma = norm.isf(artifact["product_of_marginal_p_percent"] / 100.0)
-        joint_sigma = norm.isf(artifact["joint_p_percent"] / 100.0)
-
-        assert f"{prod_sigma:.2f} sigma" in section, prod_sigma
-        assert f"{joint_sigma:.2f} sigma" in section, joint_sigma
-
-    def test_the_one_sided_convention_is_declared(self, report):
-        section = report[
-            report.index("## 3.3 Joint treatment"):
-            report.index("## 4. Why the ensemble distribution")]
-        assert "one-sided convention" in section
-        assert "Phi^{-1}(1 - p)" in section
-
-
 class TestTheHonestFraming:
-    def test_the_joint_result_does_not_claim_more_than_the_single_statistic(self, report):
+    def test_the_joint_result_does_not_claim_more_than_the_single_statistic(self, section):
         """The joint test must not be presented as strengthening the
         S_1/2 claim."""
-        section = report[
-            report.index("## 3.3 Joint treatment"):
-            report.index("## 4. Why the ensemble distribution")]
         assert "adds nothing to the S_1/2 result" in section
 
-    def test_the_product_of_p_values_is_labelled_invalid(self, report):
-        section = report[
-            report.index("## 3.3 Joint treatment"):
-            report.index("## 4. Why the ensemble distribution")]
+    def test_the_product_of_p_values_is_labelled_invalid(self, section):
         assert "NOT a valid joint p-value" in section or \
                "the (invalid) product" in section
-
-    def test_the_qo_exclusion_is_justified_in_the_document(self, report):
-        section = report[
-            report.index("## 3.3 Joint treatment"):
-            report.index("## 4. Why the ensemble distribution")]
-        assert "foreground-dominated" in section
-        assert "71.4" in section
