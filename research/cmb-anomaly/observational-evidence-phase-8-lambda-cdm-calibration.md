@@ -224,19 +224,27 @@ correlation coefficients R varying between about 0.5 and 0.8".
 | Statistic | Observed | Ensemble mean | Ensemble sd | z | marginal p |
 |---|---|---|---|---|---|
 | S_1/2 | 1281.77 uK^4 | 74849.37 | 115638.46 | -0.64 | 0.1200 % (35/30000) |
-| low-l variance | 3608.34 uK^2 | 4711.23 | 405.60 | -2.72 | 0.0033 % (0/30000) |
+| low-l variance | 3608.34 uK^2 | 4711.23 | 405.60 | -2.72 | **<= 0.0033 %** (bound: 0/30000) |
 | hemi asymmetry | -0.0465 | -0.0027 | 0.0630 | -0.70 | 45.23 % |
 | QO alignment | 11.77 deg | 57.34 | 21.60 | -2.11 | not calibrated (see below) |
 
-The S_1/2 marginal p-value of 0.1200% is at the **resolution
-limit** of this ensemble: 35 realizations out of 30,000. The
-10^6-realization phase-8 ensemble resolves the same statistic at
-**0.0990%** (section 3), which is the value to quote. The ensemble
-distribution is strongly right-skewed — the mean is about twice the median —
-so the Gaussian z-score of -0.64 understates the anomaly by more than two
-sigma.
+**The Monte Carlo resolution floor.** The estimator used throughout is
+(1 + count) / (N + 1), whose floor at N = 30,000 is **0.003333 %**. A
+p-value whose extreme count is zero sits exactly on that floor and is a
+**bound**, not a measurement: the true value could be anywhere in
+(0, 0.0033 %]. This applies to the low-l variance marginal and to the
+joint p-value. They are reported as bounds below, with the floor stated.
 
-The hemispherical asymmetry shows **no anomaly** (p = 45.2%), so it
+The S_1/2 marginal p-value of 0.1200 % rests on 35 realizations, so it is
+a measurement rather than a bound, but its 95 percent upper confidence
+limit is 0.1580 %. The 10^6-realization phase-8 ensemble resolves the
+same statistic at **0.0990 % ± 0.0031 %** (section 3), which is the
+value to quote; that value rests on 989 realizations in its tail, so it
+is a measurement and not a bound. The ensemble distribution is strongly
+right-skewed — the mean is about twice the median — so the Gaussian
+z-score of -0.64 understates the anomaly by more than two sigma.
+
+The hemispherical asymmetry shows **no anomaly** (p = 45.2 %), so it
 contributes nothing to the joint test in either direction.
 
 ### The joint p-value, and what multiplying p-values would have claimed
@@ -251,7 +259,7 @@ the hemispherical asymmetry.
 | Quantity | Value |
 |---|---|
 | realizations at least as extreme in every statistic | 0 / 30,000 |
-| **joint p-value** | **0.0033 %** |
+| **joint p-value** | **<= 0.0033 %** (a bound: the count is zero) |
 | product of the marginal p-values | 1.80915e-06 % |
 
 Because the joint event is the intersection of the per-statistic events,
@@ -263,21 +271,28 @@ so the joint test can never be more significant than the strongest single
 piece of evidence, and for correlated statistics it is far less significant
 than the (invalid) product. Here the product would have overstated the
 significance by a factor of about 5,500: it reports 1.8e-06 % where the
-calibrated joint test gives 0.0033 %.
+calibrated joint test gives at most 0.0033 %.
 
 **The joint p-value adds nothing to the S_1/2 result, and that is the
 point.** The two most anomalous statistics are the same measurement to a
 large degree (r = +0.675), and the third shows no anomaly at all
-(marginal p = 45.2%). The honest joint statement is that the
-evidence is carried by the single large-angle correlation deficit, and the
-other statistics neither strengthen nor weaken it.
+(marginal p = 45.2 %). The honest joint statement is that the evidence is
+carried by the single large-angle correlation deficit, and the other
+statistics neither strengthen nor weaken it.
 
-The joint p-value of 0.0033% is itself at the ensemble's resolution
-limit (0 of 30,000 realizations), and it is the low-multipole
-variance that sets it. Since that statistic is 67% correlated with S_1/2, it is
-not independent evidence. The joint treatment's value is that it makes
-this visible rather than allowing the correlated and non-anomalous
+The joint p-value is itself at the ensemble's resolution floor
+(0 of 30,000 realizations), and it is the low-multipole variance that
+sets it. Since that statistic is 67 percent correlated with S_1/2, it is
+not independent evidence, and a bound on a non-independent statistic is
+not worth quoting as a headline. The joint treatment's value is that it
+makes this visible rather than allowing the correlated and non-anomalous
 statistics to be counted as extra independent evidence.
+
+Resolving the joint p-value as a measurement would need an ensemble large
+enough to put realizations in the joint tail: at the observed rate, a few
+hundred realizations in the tail, which means of order 10^6 draws at this
+statistic's depth. The cheaper and more informative route is the
+10^6-realization S_1/2 ensemble already in section 3.
 
 An independent CI run of 10,000 realizations on a different machine
 (`20261213`, workflow `run-joint-statistics.yml`) reproduces the observed
@@ -302,8 +317,8 @@ actually present. The effect is not subtle:
 | Instrument | Joint p-value |
 |---|---|
 | two-sided Mahalanobis distance | 3.20 % (960/30,000 more extreme) |
-| component-wise (direction-aware) test | 0.0033 % |
-| single S_1/2 statistic, from the 10^6 ensemble | 0.0990 % |
+| component-wise (direction-aware) test | <= 0.0033 % (bound) |
+| single S_1/2 statistic, from the 10^6 ensemble | 0.0990 % ± 0.0031 % |
 
 The two-sided joint p-value came out **an order of magnitude weaker than
 the single statistic it contains**, which is the opposite of what a joint
@@ -314,11 +329,12 @@ A second error in the earlier version of this section was the conversion
 to sigma. In the earlier 300-realization draft, the product of the marginal
 p-values (0.00044%) is **4.44 sigma**, not 2.3, and the joint p-value
 (4.65%) is **1.68 sigma**, not 2.1. At N = 30,000 the corresponding
-conversions are: the product of the marginal p-values
-({r['product_of_marginal_p_percent']:.3g} %) is **5.51 sigma**, and the calibrated joint
-p-value ({r['joint_p_percent']:.4f} %) is **3.99 sigma**. The calibrated joint
-value is the one to quote; the 5.51-sigma figure belongs to the invalid
-product and is quoted only to show how far the product overstates.
+conversions are: the product of the marginal p-values (1.80915e-06 %) is
+**5.51 sigma**, and the calibrated joint p-value (<= 0.0033 %) is **at
+least 3.99 sigma**. The product's figure belongs to an invalid statistic
+and is quoted only to show how far the product overstates; the joint
+figure is a lower bound on the significance, because the joint p-value is
+at the ensemble's resolution floor.
 
 Both conversions use the one-sided convention,
 `sigma = Phi^{-1}(1 - p)`, which is the right choice here because every
@@ -366,11 +382,13 @@ which this repository does not have.
 ### Caveats
 
 - The joint p-value here is based on 30,000 realizations and is at the
-  ensemble's resolution limit (0 of 30,000). The S_1/2 member of the
-  test is the binding constraint, and its calibrated value comes from the
-  10^6-realization phase-8 ensemble. The CI run at 10,000 realizations and
-  the local run at 30,000 agree within the resolution, so the tail does not
-  need a larger ensemble to be understood.
+  ensemble's resolution floor (0 of 30,000); it is a bound, not a
+  measurement. The S_1/2 member of the test is the binding constraint, and
+  its calibrated value comes from the 10^6-realization phase-8 ensemble.
+  The CI run at 10,000 realizations and the local run at 30,000 agree
+  within the resolution, so the tail does not need a larger ensemble to be
+  understood — but the joint p-value does, if it is to be quoted as a
+  number rather than a bound.
 - The component-wise test is deliberately conservative. It discards any
   information that is not common to all the statistics, which is the
   correct behaviour when the statistics are correlated and only one of them
@@ -455,12 +473,79 @@ from the calibrated joint p-value with the reason recorded in the script.
 The joint ensemble was run at N = 30,000 locally and N = 10,000 on CI. The
 two runs reproduce the observed statistics **bit-identically**, agree on
 the ensemble means within z = 2.5 and on the correlation coefficient to
-0.005, and give joint p-values of 0.0033 % and 0.0100 % respectively — both
-at their respective resolution limits. The CI artifact is
+0.005, and give joint p-values that are both at their respective
+resolution floors (<= 0.0033 % locally, <= 0.0100 % on CI). The CI artifact is
 `joint-anomaly-statistics-shard-0` from run 50031316360, and the local
 result is checked in as
 `research/cmb-anomaly/calibration_results/joint_anomaly_statistics.json`.
 
-`tests/test_qo_axis.py` and `tests/test_joint_statistics.py` pin all of
-these, including the negative test that a direct negative index into the
-alm array would read the wrong coefficient.
+### 7.2 The statistical-validity review
+
+A separate review was carried out against the standard that **no random
+number in this work may be unvalidatable**. Three classes of problem
+were checked for, and three real defects were found.
+
+1. **Two assertions depended on the particular draw their pinned seed
+   happened to produce.** Shifting every seed in the test suite by +1 to
+   +40 and re-running showed that the QO axis tests broke for 6 of 40
+   shifts and the joint-statistics tests for 12 of 40. The causes were
+   real, not flaky tolerances:
+
+   - The joint-bound test asserted `p_joint >= p1`. The inequality is the
+     other way round: the joint event is the INTERSECTION of the
+     marginal events, so it is a subset of each, and the bound is
+     `p_joint <= min(p1, p2)`. The test was asserting the opposite of the
+     mathematics and passing only by luck.
+   - The mean-angle test compared a **radian**-based standard error
+     against a **degree**-based mean, making the tolerance about sixty
+     times too tight. The variance of the angle under this null is
+     `pi - 3`, not `pi^2/3 - 1`.
+
+   Both are fixed, and the tolerances are now derived from the analytic
+   null rather than chosen by hand. The lower bound `p_joint >= p1 * p2`
+   was also removed from the assertions: it is a statement about
+   POPULATIONS (FKG), not about the counts of a finite sample, and the
+   (1 + count) / (N + 1) estimator does not preserve it exactly.
+
+2. **Two reported p-values sit on the Monte Carlo resolution floor.** The
+   estimator is (1 + count) / (N + 1), whose floor at N = 30,000 is
+   0.003333 %. The joint p-value and the low-l variance marginal both
+   have ZERO realizations at least as extreme, so both are exactly on that
+   floor. They are **bounds** (p <= 0.0033 %), not measurements, and
+   the report now says so. The artifact records the floor, the
+   at-floor flags and the 95 percent confidence limits for every
+   p-value, so a reader cannot mistake a bound for a measured value.
+
+   The value to quote for S_1/2 remains the 10^6-realization phase-8
+   ensemble's **0.0990 % ± 0.0031 %**, which rests on 989 realizations in
+   its tail.
+
+3. **The suite could have let any of this come back.** Four new test
+   modules now enforce the properties:
+
+   - `tests/test_random_validity.py` re-runs every random-dependent test
+     with its seed shifted, and fails if any assertion breaks. This makes
+     seed-robustness a permanent property of the suite rather than
+     something a reviewer has to remember to check.
+   - `tests/test_monte_carlo_resolution.py` checks that the artifact
+     records the resolution floor and the confidence limits, and that no
+     floor value is written in the report as a bare equality rather than
+     as a bound.
+   - `tests/test_reproducibility_metadata.py` checks that every Monte
+     Carlo artifact records its seed, its ensemble size and its software
+     versions, and that the joint artifact records the SHA-256 of the
+     first generated map. The seed alone is not enough, because
+     hp.synfast's output depends on the healpy and CAMB builds; the hash
+     distinguishes a software difference from a science difference.
+   - `tests/test_no_template_leakage.py` checks that no unrendered
+     template placeholder has reached the documents. One had: an
+     earlier patch put an f-string expression into a plain string
+     literal, and the report was committed with the raw expression --
+     a dict subscript with a format specifier -- standing in for a
+     number. The detector is itself tested against injected leaks, so
+     it is known to fail when a leak is present rather than merely
+     believed to.
+
+`tests/test_qo_axis.py` and `tests/test_joint_statistics.py` pin the
+science itself, including the negative test that a direct negative index
+into the alm array would read the wrong coefficient.

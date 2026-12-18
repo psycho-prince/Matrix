@@ -21,6 +21,9 @@ on:
       - tests/test_qo_axis.py
       - tests/test_joint_statistics.py
       - tests/test_phase8_report_consistency.py
+      - tests/test_random_validity.py
+      - tests/test_monte_carlo_resolution.py
+      - tests/test_reproducibility_metadata.py
       - .github/workflows/test-scalar-spice.yml
   pull_request:
     paths: *watched-paths
@@ -61,6 +64,11 @@ jobs:
       - name: Run the report consistency tests
         run: |
           python -m pytest tests/test_phase8_report_consistency.py -v
+      - name: Run the statistical validity tests
+        run: |
+          python -m pytest tests/test_monte_carlo_resolution.py -v
+          python -m pytest tests/test_reproducibility_metadata.py -v
+          python -m pytest tests/test_random_validity.py -v
       - name: Run the whole test suite
         run: |
           python -m pytest tests/ -q

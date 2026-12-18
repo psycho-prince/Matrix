@@ -225,6 +225,11 @@ def main() -> None:
         "lmax": args.lmax,
         "internal_lmax": args.internal_lmax,
         "mask_threshold": args.mask_threshold,
+        # The seed and the ensemble size, so that every number derived
+        # from the Monte Carlo can be re-derived by anyone. Without them
+        # the ensemble below is a random draw that nobody can check.
+        "seed": args.seed,
+        "ensemble_realizations": args.realizations,
         "preparation": meta,
         "observed": {
             "s12_full": dec["s12_full"],

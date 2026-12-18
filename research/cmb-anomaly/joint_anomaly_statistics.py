@@ -66,12 +66,14 @@ its quadrupole-octopole angle matched no published value.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import chi2
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("scalar_spice", REPO / "research/cmb-anomaly/scalar_spice.py")
@@ -312,9 +314,20 @@ def main() -> None:
 
     np.random.seed(args.seed)
     rows = []
+    # The SHA-256 of the FIRST generated map. The seed alone does not
+    # guarantee that a third party regenerates the same realization,
+    # because hp.synfast's output depends on the healpy and CAMB builds.
+    # The hash pins the exact object the reported numbers were computed
+    # from: someone who regenerates it and gets the same hash has
+    # reproduced the input bit-for-bit, and someone who does not knows
+    # the difference is in the software build, not in the science.
+    first_map_sha256 = None
     for i in range(args.realizations):
         sky = hp.synfast(cl_in, nside=args.nside, lmax=args.lmax, mmax=args.lmax,
                          pol=False, pixwin=False, fwhm=0.0, new=True, verbose=False)
+        if i == 0:
+            first_map_sha256 = hashlib.sha256(
+                np.asarray(sky, dtype="<f8").tobytes()).hexdigest()
         rows.append(statistics_for_map(sky, mask, args.lmax, args.internal_lmax, ctx))
         if (i + 1) % 20 == 0:
             print(f"  ... {i+1}/{args.realizations}", flush=True)
@@ -442,6 +455,45 @@ def main() -> None:
     for line in QO_EXCLUSION_REASON.split(". "):
         print(f"    {line.strip()}.")
 
+    # ---- the Monte Carlo resolution floor ----
+    #
+    # The (1 + count) / (N + 1) estimator has a floor at 1 / (N + 1).
+    # When the count is zero the reported p-value IS the floor, and the
+    # number is a BOUND (p <= floor), not a measurement. Reporting it as
+    # "p = 0.0033 %" invites the reader to treat it as a measured value
+    # with the precision its digits imply, so the floor and the
+    # confidence limits are recorded alongside every p-value.
+    floor = 100.0 / (len(ens) + 1.0)
+
+    def _confidence(count, n):
+        """The one-sided 95 % upper confidence limit on the rate, from the
+        chi-square (Garwood) interval for a Poisson count."""
+        upper_count = chi2.ppf(0.95, 2 * (count + 1)) / 2.0
+        return float((upper_count + 1) / (n + 1) * 100.0)
+
+    print()
+    print("=" * 76)
+    print("MONTE CARLO RESOLUTION")
+    print("=" * 76)
+    print(f"  ensemble size N = {len(ens):,}; resolution floor = {floor:.6f} %")
+    print()
+    for label, count, p in (
+        ("joint p", n_more, p_joint),
+        ("S_1/2 marginal", int(np.sum(count_at_least_as_extreme(
+            ens[:, [0]], obs_vec[[0]], [names[0]]))), ps[0]),
+    ):
+        if count == 0:
+            print(f"  {label:16} p = {p:.4f} % is AT THE FLOOR: the correct")
+            print(f"                   statement is p <= {floor:.4f} %, a bound,")
+            print(f"                   not a measurement.")
+        else:
+            print(f"  {label:16} p = {p:.4f} % from {count} realizations; "
+                  f"95 % upper limit { _confidence(count, len(ens)):.4f} %")
+    print()
+    print("  The S_1/2 value to quote is the 10^6-realization phase-8")
+    print("  ensemble's 0.0990 % +/- 0.0031 %, which has 989 realizations")
+    print("  in its tail and is therefore a measurement rather than a bound.")
+
     payload = {
         "protocol": "joint anomaly statistics with the empirical ensemble covariance",
         "f_sky": meta["f_sky"],
@@ -450,6 +502,15 @@ def main() -> None:
         "internal_lmax": args.internal_lmax,
         "realizations": args.realizations,
         "seed": args.seed,
+        # The exact object the numbers were computed from, and the software
+        # that produced it. Together with the seed these make the
+        # ensemble verifiable by a third party.
+        "first_map_sha256": first_map_sha256,
+        "software_versions": {
+            "healpy": hp.__version__,
+            "numpy": np.__version__,
+            "camb": camb.__version__,
+        },
         "observed": obs,
         "ensemble_mean": {n: float(ens_all[:, j].mean()) for j, n in enumerate(all_names)},
         "ensemble_sd": {n: float(ens_all[:, j].std(ddof=1)) for j, n in enumerate(all_names)},
@@ -475,6 +536,32 @@ def main() -> None:
         "mahalanobis_p_percent": p_maha,
         "mahalanobis_above_count": n_above,
         "qo_alignment_excluded_reason": QO_EXCLUSION_REASON,
+        # The Monte Carlo resolution, so that no reader can mistake a
+        # floor value for a measurement.
+        "monte_carlo_resolution": {
+            "estimator": "(1 + count) / (N + 1)",
+            "resolution_floor_percent": floor,
+            "joint_p_is_at_floor": n_more == 0,
+            "joint_p_bound_percent": floor if n_more == 0 else None,
+            "joint_p_95pct_upper_percent": _confidence(n_more, len(ens)),
+            "marginal_at_floor": {
+                n: bool(int(np.sum(count_at_least_as_extreme(
+                    ens[:, [j]], obs_vec[[j]], [n]))) == 0)
+                for j, n in enumerate(names)
+            },
+            "marginal_95pct_upper_percent": {
+                n: _confidence(int(np.sum(count_at_least_as_extreme(
+                    ens[:, [j]], obs_vec[[j]], [n]))), len(ens))
+                for j, n in enumerate(names)
+            },
+            "note": (
+                "A p-value whose extreme count is zero is AT THE RESOLUTION "
+                "FLOOR and is a bound (p <= floor), not a measurement. The "
+                "value to quote for S_1/2 is the 10^6-realization phase-8 "
+                "ensemble's 0.0990 % +/- 0.0031 %, which rests on 989 "
+                "realizations in its tail."
+            ),
+        },
     }
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

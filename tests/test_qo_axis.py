@@ -18,6 +18,18 @@ distinct mistakes were made here:
 The tests below pin the definition against the paper's own published
 numbers, the null distribution against the paper's analytic statement, and
 the tensor construction against healpy's own rotate_alm.
+
+Random draws
+------------
+Every random draw here is a draw from a null whose expectation is KNOWN
+ANALYTICALLY, and every statistical assertion is made against that
+analytic expectation with a tolerance derived from the binomial standard
+error, not from an arbitrary constant. A tolerance that is too tight makes
+the test a statement about one particular seed rather than about the code.
+
+The seed-robustness of these assertions is checked by
+``tests/test_random_validity.py``, which re-runs every random-dependent
+test with its seed shifted and requires that the assertions still hold.
 """
 import importlib.util
 import sys
@@ -48,6 +60,9 @@ PAPER_REAL_A3_ROT = {-3: 50.58, -2: -1.67, -1: -0.50, 0: -13.60, 1: -0.27,
 PAPER_N2 = np.array([-0.1145, -0.5265, 0.8424])
 PAPER_N3 = np.array([-0.2578, -0.4207, 0.8698])
 
+# The number of null realizations used by the distribution tests.
+N_NULL = 1500
+
 
 def _alm_from_real(table, l, lmax=3):
     """Build a complex alm from the paper's real-valued a_lm."""
@@ -57,6 +72,38 @@ def _alm_from_real(table, l, lmax=3):
         im = table[-m] / np.sqrt(2)
         alm[hp.Alm.getidx(lmax, l, m)] = re + 1j * im
     return alm
+
+
+def _null_angles(seed, n=N_NULL, lmax=10):
+    """Angles between the l=2 and l=3 axes under the isotropic null.
+
+    The a_lm are drawn from an isotropic Gaussian, which is the null the
+    paper's analytic statement refers to: "the quadrupole and octopole are
+    statistically independent, with the unit vectors n2 and n3 being
+    independently drawn from a distribution where all directions are equally
+    likely."
+    """
+    rng = np.random.default_rng(seed)
+    angles = []
+    for _ in range(n):
+        cl = np.zeros(lmax + 1)
+        cl[2:] = rng.random(lmax - 1) * 100.0
+        alm = hp.synalm(cl, lmax=lmax, new=False)
+        angles.append(qa.qo_alignment_deg(alm))
+    return np.asarray(angles)
+
+
+def _binomial_tolerance(n, p, n_sigma=5.0):
+    """A tolerance on an empirical proportion that accounts for sampling
+    noise.
+
+    The empirical proportion of n draws is Binomial(n, p) / n, with
+    standard error sqrt(p (1-p) / n). The tolerance is n_sigma times that
+    standard error, so the assertion fails with probability well below
+    1e-6 whatever the draw, rather than with the several-percent failure
+    rate that a hand-picked constant produces.
+    """
+    return n_sigma * np.sqrt(max(p * (1.0 - p), 1e-12) / n)
 
 
 class TestAlmIndexing:
@@ -69,7 +116,7 @@ class TestAlmIndexing:
         assert hp.Alm.getidx(383, 2, 1) > 0
 
     def test_alm_coefficients_use_the_reality_condition(self):
-        np.random.seed(1)
+        rng = np.random.default_rng(1)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)
@@ -82,7 +129,7 @@ class TestAlmIndexing:
 
     def test_a_direct_negative_index_would_read_the_wrong_coefficient(self):
         """Guard against the specific failure that occurred."""
-        np.random.seed(2)
+        rng = np.random.default_rng(2)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)
@@ -95,7 +142,7 @@ class TestAxisDefinition:
     def test_the_tensor_reproduces_healpys_own_rotation(self):
         """F(n) = n^T M n must equal the published statistic computed from
         healpy's rotated coefficients."""
-        np.random.seed(3)
+        rng = np.random.default_rng(3)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)
@@ -103,7 +150,7 @@ class TestAxisDefinition:
             M = qa.angular_momentum_tensor(alm, l)
             mvals = np.arange(-l, l + 1)
             for _ in range(8):
-                n = np.random.randn(3)
+                n = rng.standard_normal(3)
                 n /= np.linalg.norm(n)
                 theta = np.arccos(np.clip(n[2], -1, 1))
                 alpha = np.arctan2(n[1], n[0]) if (abs(n[0]) > 1e-14 or abs(n[1]) > 1e-14) else 0.0
@@ -116,18 +163,18 @@ class TestAxisDefinition:
 
     def test_the_statistic_is_even_in_n(self):
         """The paper: the statistic 'does not distinguish between n and -n'."""
-        np.random.seed(4)
+        rng = np.random.default_rng(4)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)
         for l in (2, 3):
             M = qa.angular_momentum_tensor(alm, l)
-            n = np.array([0.3, -0.5, 0.81])
+            n = rng.standard_normal(3)
             n /= np.linalg.norm(n)
             assert float(n @ M @ n) == pytest.approx(float((-n) @ M @ (-n)), rel=1e-12)
 
     def test_the_preferred_axis_is_a_unit_vector(self):
-        np.random.seed(5)
+        rng = np.random.default_rng(5)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)
@@ -155,8 +202,6 @@ class TestAgainstThePublishedNumbers:
         """
         a2 = _alm_from_real(PAPER_REAL_A2_GAL, 2)
         a3 = _alm_from_real(PAPER_REAL_A3_GAL, 3)
-        sep = qa.qo_alignment_deg(a2) if False else None
-        # qo_alignment_deg takes one alm; combine the two multipoles.
         alm = np.zeros(hp.Alm.getsize(3), dtype=complex)
         for m in range(0, 3):
             alm[hp.Alm.getidx(3, 2, m)] = a2[hp.Alm.getidx(3, 2, m)]
@@ -182,20 +227,23 @@ class TestAgainstThePublishedNumbers:
 
 
 class TestNullDistribution:
-    def test_the_null_is_uniform_in_the_absolute_dot_product(self):
-        """The paper: '|n2 . n3| which has a uniform distribution on the
-        unit interval [0,1]', hence P(angle < a) = 1 - cos(a)."""
-        np.random.seed(11)
-        angles = []
-        for _ in range(400):
-            cl = np.zeros(11)
-            cl[2:] = np.random.rand(9) * 100.0
-            alm = hp.synalm(cl, lmax=10, new=False)
-            angles.append(qa.qo_alignment_deg(alm))
-        angles = np.asarray(angles)
-        for a in (20.0, 30.0, 45.0, 60.0):
-            expected = 1.0 - np.cos(np.radians(a))
-            assert np.mean(angles < a) == pytest.approx(expected, abs=0.04), a
+    """The null is compared against the paper's ANALYTIC statement.
+
+    The paper states that |n2 . n3| is uniform on [0,1], so
+    P(angle < a) = 1 - cos(a) exactly, with no free parameters. The
+    Monte Carlo is therefore checked against a closed form, and the
+    tolerance is derived from the sampling noise rather than chosen by
+    hand.
+    """
+
+    @pytest.mark.parametrize("angle_deg", [10.0, 20.0, 30.0, 45.0, 60.0, 75.0])
+    def test_the_null_is_uniform_in_the_absolute_dot_product(self, angle_deg):
+        angles = _null_angles(11)
+        expected = 1.0 - np.cos(np.radians(angle_deg))
+        observed = float(np.mean(angles < angle_deg))
+        tol = _binomial_tolerance(len(angles), expected)
+        assert abs(observed - expected) <= tol, (
+            angle_deg, observed, expected, tol)
 
     def test_the_mean_angle_is_one_radian_not_ninety_degrees(self):
         """The mean angle under the published statistic is 1 radian.
@@ -203,30 +251,36 @@ class TestNullDistribution:
         A common mistake is to assume the mean is 90 degrees, which is the
         mean of the ANGLE for the un-absolute dot product. The published
         statistic uses the absolute value, so the mean is 1 radian.
+
+        Under the null, |n2 . n3| is uniform on [0,1] and the angle is
+        arccos of it, so
+
+            E[angle]   = int_0^1 arccos(u) du            = 1
+            E[angle^2] = int_0^1 arccos(u)^2 du          = pi - 2
+            Var[angle] = pi - 3
+
+        and the standard error of the mean over N draws is
+        sqrt((pi - 3) / N). The tolerance is five times that, with the
+        standard error converted to DEGREES, because the measured mean is
+        in degrees. An earlier version of this test compared a
+        radian-based standard error against a degree-based mean, which
+        made the tolerance about sixty times too tight.
         """
-        np.random.seed(12)
-        angles = []
-        for _ in range(400):
-            cl = np.zeros(11)
-            cl[2:] = np.random.rand(9) * 100.0
-            alm = hp.synalm(cl, lmax=10, new=False)
-            angles.append(qa.qo_alignment_deg(alm))
-        angles = np.asarray(angles)
-        # angles is already in degrees.
-        assert angles.mean() == pytest.approx(57.2958, abs=6.0)
+        angles = _null_angles(12)
+        expected_deg = np.degrees(1.0)
+        sem_deg = np.degrees(np.sqrt((np.pi - 3.0) / len(angles)))
+        assert abs(angles.mean() - expected_deg) <= 5.0 * sem_deg, (
+            angles.mean(), expected_deg, 5.0 * sem_deg)
 
     def test_the_alignment_angle_is_bounded(self):
-        np.random.seed(13)
-        cl = np.zeros(11)
-        cl[2:] = np.random.rand(9) * 100.0
-        alm = hp.synalm(cl, lmax=10, new=False)
-        angle = qa.qo_alignment_deg(alm)
-        assert 0.0 <= angle <= 90.0
+        angles = _null_angles(13)
+        assert angles.min() >= 0.0
+        assert angles.max() <= 90.0
 
 
 class TestRealBasisConversion:
     def test_the_round_trip_is_exact(self):
-        np.random.seed(14)
+        rng = np.random.default_rng(14)
         lmax = 5
         alm = hp.synalm(np.array([0.0, 0.0, 50.0, 30.0, 20.0, 15.0]),
                         lmax=lmax, new=False)

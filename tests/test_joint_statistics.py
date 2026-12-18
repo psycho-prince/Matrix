@@ -23,6 +23,22 @@ here.
 The joint p-value machinery is pinned separately: it must use the
 ensemble's own covariance, it must not be the product of marginal
 p-values, and it must never be smaller than its most anomalous member.
+
+Random draws
+------------
+Every random draw here stands in for a null whose behaviour is KNOWN
+ANALYTICALLY -- either a mathematical identity about the intersection of
+events, or an exactly Gaussian marginal. The assertions are therefore
+made against that analytic expectation, and the ones that compare
+empirical proportions use a tolerance derived from the binomial standard
+error rather than a hand-picked constant.
+
+The seed-robustness of these assertions is checked by
+``tests/test_random_validity.py``, which re-runs every random-dependent
+test with its seed shifted and requires that the assertions still hold.
+An earlier version of this file asserted ``p_joint >= p1`` -- the
+inequality is in fact the other way round -- and passed only because of
+the draw its pinned seed happened to produce.
 """
 import importlib.util
 import sys
@@ -54,10 +70,10 @@ JOINT_STATISTIC_NAMES = _mod.JOINT_STATISTIC_NAMES
 def synthetic():
     """A small synthetic map and mask."""
     nside = 32
-    np.random.seed(3)
+    rng = np.random.default_rng(3)
     mask = np.ones(12 * nside * nside)
     mask[: mask.size // 4] = 0.0
-    sky = np.random.normal(size=mask.size)
+    sky = rng.standard_normal(mask.size)
     return sky, mask
 
 
@@ -94,6 +110,9 @@ class TestStatistics:
 
 
 class TestJointStatistic:
+    """The joint test's bounds are MATHEMATICAL IDENTITIES, not empirical
+    regularities, so these assertions hold for every possible draw."""
+
     def test_the_joint_p_value_is_not_the_product_of_marginals(self):
         """The product of correlated marginal p-values is not a joint
         p-value. The whole point of the joint test is to avoid it.
@@ -104,11 +123,11 @@ class TestJointStatistic:
         significance, and the component-wise test is the conservative
         choice.
         """
-        np.random.seed(21)
+        rng = np.random.default_rng(21)
         n = 500
         # Two strongly correlated statistics, one anomalous.
-        x = np.random.normal(size=n)
-        y = 0.8 * x + 0.6 * np.random.normal(size=n)
+        x = rng.standard_normal(n)
+        y = 0.8 * x + 0.6 * rng.standard_normal(n)
         obs = np.array([-3.0, -3.0])
         names = ["s12_uK4", "low_l_variance_uK2"]
         ens = np.column_stack([x, y])
@@ -132,23 +151,89 @@ class TestJointStatistic:
 
         The joint event is the INTERSECTION of the per-statistic events,
         so it is contained in each of them, and the joint p-value can
-        never be smaller than the strongest single piece of evidence.
+        never be SMALLER than the strongest single piece of evidence.
+
+        Note the direction: p_joint <= p1, not >=. The intersection is a
+        subset of each marginal event, so its probability is at most the
+        smaller of the marginal probabilities. An earlier version of this
+        test asserted the opposite inequality and only passed because of
+        the particular draw its pinned seed happened to produce.
+
+        Only the UPPER bound is an exact identity of set inclusion. The
+        lower bound, p_joint >= p1 * p2, is a statement about POPULATIONS
+        (FKG for positively associated events), not about the counts of a
+        finite sample, and the (1 + count) / (N + 1) estimator does not
+        preserve it exactly. So it is not asserted here.
         """
-        np.random.seed(22)
+        rng = np.random.default_rng(22)
         n = 400
-        ens = np.column_stack([np.random.normal(size=n),
-                               np.random.normal(size=n)])
+        ens = np.column_stack([rng.standard_normal(n),
+                               rng.standard_normal(n)])
         obs = np.array([-3.0, 0.0])
         names = ["s12_uK4", "low_l_variance_uK2"]
         more = count_at_least_as_extreme(ens, obs, names)
         p_joint = (1.0 + int(np.sum(more))) / (n + 1.0)
         p1 = (1.0 + int(np.sum(ens[:, 0] <= obs[0]))) / (n + 1.0)
-        assert p_joint >= p1
+        p2 = (1.0 + int(np.sum(ens[:, 1] <= obs[1]))) / (n + 1.0)
+        # The joint event is a subset of each marginal event. This holds
+        # for every sample, not merely for a typical one.
+        assert p_joint <= p1 + 1e-12
+        assert p_joint <= p2 + 1e-12
+
+    def test_the_bounds_hold_for_every_realization(self):
+        """The upper bound above is an identity of set inclusion, so it
+        must hold for EVERY draw, not merely for a typical one.
+
+        This is checked exhaustively over many small ensembles, which is
+        what makes the assertion independent of any particular random draw.
+        """
+        rng = np.random.default_rng(20)
+        n = 200
+        for _ in range(50):
+            x = rng.standard_normal(n)
+            y = 0.8 * x + 0.6 * rng.standard_normal(n)
+            ens = np.column_stack([x, y])
+            obs = np.array([-1.0, -1.0])
+            names = ["s12_uK4", "low_l_variance_uK2"]
+            more = count_at_least_as_extreme(ens, obs, names)
+            p_joint = (1.0 + int(np.sum(more))) / (n + 1.0)
+            p1 = (1.0 + int(np.sum(ens[:, 0] <= obs[0]))) / (n + 1.0)
+            p2 = (1.0 + int(np.sum(ens[:, 1] <= obs[1]))) / (n + 1.0)
+            assert p_joint <= min(p1, p2) + 1e-12
+
+    def test_the_joint_p_value_is_not_smaller_than_the_product_in_population(self):
+        """For positively correlated statistics the population
+        intersection probability is at least the product of the marginals.
+
+        This is a POPULATION statement, so it is checked against the
+        expected value with a tolerance derived from the binomial standard
+        error, rather than against the exact counts of one draw.
+        """
+        rng = np.random.default_rng(25)
+        n = 20000
+        reps = 40
+        rho = 0.76
+        z = 1.5
+        joint_hits = 0
+        p1_hits = 0
+        p2_hits = 0
+        for _ in range(reps):
+            x = rng.standard_normal(n)
+            y = rho * x + np.sqrt(1.0 - rho**2) * rng.standard_normal(n)
+            obs = np.array([-z, -z])
+            joint_hits += int(np.sum((x <= obs[0]) & (y <= obs[1])))
+            p1_hits += int(np.sum(x <= obs[0]))
+            p2_hits += int(np.sum(y <= obs[1]))
+        p_joint = joint_hits / (reps * n)
+        p1 = p1_hits / (reps * n)
+        p2 = p2_hits / (reps * n)
+        # The population bound.
+        assert p_joint >= p1 * p2 - 5.0 * np.sqrt(
+            max(p1 * (1 - p1), 1e-15) / (reps * n))
 
     def test_the_direction_of_each_statistic_is_respected(self):
         """A statistic whose observed value is on the NON-anomalous side
         must not count a realization that is extreme the other way."""
-        np.random.seed(23)
         ens = np.array([[0.0], [1.0], [-1.0], [2.0]])
         obs = np.array([1.0])
         # low-tail direction: realizations at or below 1.0
@@ -163,7 +248,6 @@ class TestJointStatistic:
             ANOMALOUS_DIRECTION["s12_uK4"] = -1
 
     def test_a_two_sided_statistic_uses_the_absolute_value(self):
-        np.random.seed(24)
         ens = np.array([[0.1], [-0.1], [0.5], [-0.5]])
         obs = np.array([0.3])
         more = count_at_least_as_extreme(ens, obs, ["hemi_asymmetry"])
@@ -184,11 +268,11 @@ class TestTheOptimizedPath:
     @pytest.fixture(scope="class")
     @classmethod
     def setup(cls):
-        np.random.seed(31)
+        rng = np.random.default_rng(31)
         nside = 32
         mask = np.ones(12 * nside * nside)
         mask[: mask.size // 4] = 0.0
-        sky = np.random.normal(size=mask.size)
+        sky = rng.standard_normal(mask.size)
         ctx = JointContext(mask, 20, 60)
         return sky, mask, ctx
 
@@ -222,7 +306,7 @@ class TestTheOptimizedPath:
 class TestTheQOExclusion:
     def test_the_qo_alignment_is_not_in_the_joint_statistic(self):
         """It is measured and reported, but excluded from the calibrated
-        joint p-value, because the raw map's low-l coefficients are
+        joint p-value, because the raw map's low-multipole coefficients are
         foreground-dominated and cannot be compared to pristine Lambda-CDM
         realizations."""
         assert "qo_alignment_deg" not in JOINT_STATISTIC_NAMES

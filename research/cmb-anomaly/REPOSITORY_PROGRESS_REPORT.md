@@ -200,7 +200,7 @@ The null spectrum is the Planck 2015 **temperature-only** best fit, which is the
 | Pixel-window / beam convention | **Resolved from the paper** |
 | Lambda-CDM significance calibration | **Executed — p = 0.0990 % ± 0.0031 % (N = 1,000,000); z = −0.636 vs published 0.101 %** |
 | S₁/₂ decomposition (power vs cross-terms) | **Completed — 63.2 % of the deficit is missing power** |
-| Joint treatment of correlated anomaly statistics | **Completed — N=30,000 local + N=10,000 CI; evidence carried by S₁/₂ alone, low-l variance is r = +0.675 with it** |
+| Joint treatment of correlated anomaly statistics | **Completed — N=30,000 local + N=10,000 CI; evidence carried by S₁/₂ alone, low-l variance is r = +0.675 with it; joint p is a BOUND at the resolution floor, not a measurement** |
 | Published quadrupole-octopole axis | **Implemented and validated — `qo_axis.py`, reproduced to 1e-15 vs healpy** |
 | Planck independent cross-check | **Not started** |
 | Other anomalies (alignments, asymmetry, Cold Spot) | **Partially — hemispherical asymmetry measured (p = 45.2 %, not anomalous); QO alignment measured at 11.77° but not calibratable on the raw map** |
@@ -229,6 +229,8 @@ The WMAP \(S_{1/2}\) benchmark has been reproduced. A reproduced benchmark is a 
 | Resource | Path |
 |---|---|
 | CMB research directory | `research/cmb-anomaly/` |
+| Joint anomaly statistics | `research/cmb-anomaly/joint_anomaly_statistics.py` |
+| Published quadrupole-octopole axis | `research/cmb-anomaly/qo_axis.py` |
 | CMB README | `research/cmb-anomaly/README.md` |
 | Literature review | `research/cmb-anomaly/observational-evidence-phase-1.md` |
 | Provenance, build, comparison, benchmark | `research/cmb-anomaly/observational-evidence-phase-7-provenance-estimator-build-gate.md` |

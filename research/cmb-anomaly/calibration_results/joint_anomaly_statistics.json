@@ -6,6 +6,12 @@
   "internal_lmax": 383,
   "realizations": 30000,
   "seed": 20261213,
+  "first_map_sha256": "894dc883c73d3e464314f6013eeb6526d01b0fd83c7864fd675b785fccc10ab4",
+  "software_versions": {
+    "healpy": "1.20.1",
+    "numpy": "2.5.5",
+    "camb": "2.0.5"
+  },
   "observed": {
     "s12_uK4": 1281.77396803778,
     "low_l_variance_uK2": 3608.3428714707925,
@@ -74,5 +80,23 @@
   "mahalanobis_d2_observed": 10.496066685190398,
   "mahalanobis_p_percent": 3.2032265591146962,
   "mahalanobis_above_count": 960,
-  "qo_alignment_excluded_reason": "The quadrupole-octopole alignment is a full-sky statistic: it is defined on the a_lm of the unmasked sky, and Muir, Adhikari & Huterer (2018), Phys. Rev. D 98, 023521, state that for their alignment statistic that 'Because multipole vectors are defined in terms of a_lm, this measurement can only be done on full-sky maps.' The Lambda-CDM realizations used here are pristine, whereas the observed product is the RAW WMAP nine-year V-band frequency map, whose Galactic plane carries roughly 900 uK of scatter against about 80 uK elsewhere. Between 39 and 56 percent of the l=2 and l=3 power of the raw map lies within 30 degrees of the Galactic plane, and the measured alignment moves from 11.8 degrees on the raw map to 71.4 degrees once the plane is excluded. The raw-map value is therefore foreground-dominated and is not comparable to the pristine ensemble, so it is reported as a measurement but excluded from the calibrated joint p-value. The published QO analyses use the Tegmark et al. foreground-cleaned WMAP map, which this repository does not have."
+  "qo_alignment_excluded_reason": "The quadrupole-octopole alignment is a full-sky statistic: it is defined on the a_lm of the unmasked sky, and Muir, Adhikari & Huterer (2018), Phys. Rev. D 98, 023521, state that for their alignment statistic that 'Because multipole vectors are defined in terms of a_lm, this measurement can only be done on full-sky maps.' The Lambda-CDM realizations used here are pristine, whereas the observed product is the RAW WMAP nine-year V-band frequency map, whose Galactic plane carries roughly 900 uK of scatter against about 80 uK elsewhere. Between 39 and 56 percent of the l=2 and l=3 power of the raw map lies within 30 degrees of the Galactic plane, and the measured alignment moves from 11.8 degrees on the raw map to 71.4 degrees once the plane is excluded. The raw-map value is therefore foreground-dominated and is not comparable to the pristine ensemble, so it is reported as a measurement but excluded from the calibrated joint p-value. The published QO analyses use the Tegmark et al. foreground-cleaned WMAP map, which this repository does not have.",
+  "monte_carlo_resolution": {
+    "estimator": "(1 + count) / (N + 1)",
+    "resolution_floor_percent": 0.0033332222259258026,
+    "joint_p_is_at_floor": true,
+    "joint_p_bound_percent": 0.0033332222259258026,
+    "joint_p_95pct_upper_percent": 0.013318663623059196,
+    "marginal_at_floor": {
+      "s12_uK4": false,
+      "low_l_variance_uK2": true,
+      "hemi_asymmetry": false
+    },
+    "marginal_95pct_upper_percent": {
+      "s12_uK4": 0.1580085170212788,
+      "low_l_variance_uK2": 0.013318663623059196,
+      "hemi_asymmetry": 45.875725445613256
+    },
+    "note": "A p-value whose extreme count is zero is AT THE RESOLUTION FLOOR and is a bound (p <= floor), not a measurement. The value to quote for S_1/2 is the 10^6-realization phase-8 ensemble's 0.0990 % +/- 0.0031 %, which rests on 989 realizations in its tail."
+  }
 }
