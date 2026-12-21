@@ -24,6 +24,7 @@ on:
       - tests/test_random_validity.py
       - tests/test_monte_carlo_resolution.py
       - tests/test_reproducibility_metadata.py
+      - tests/test_cross_build_reproducibility.py
       - .github/workflows/test-scalar-spice.yml
   pull_request:
     paths: *watched-paths
@@ -68,6 +69,7 @@ jobs:
         run: |
           python -m pytest tests/test_monte_carlo_resolution.py -v
           python -m pytest tests/test_reproducibility_metadata.py -v
+          python -m pytest tests/test_cross_build_reproducibility.py -v
           python -m pytest tests/test_random_validity.py -v
       - name: Run the whole test suite
         run: |

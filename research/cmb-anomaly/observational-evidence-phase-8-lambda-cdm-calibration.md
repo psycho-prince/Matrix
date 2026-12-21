@@ -296,9 +296,21 @@ statistic's depth. The cheaper and more informative route is the
 
 An independent CI run of 10,000 realizations on a different machine
 (`20261213`, workflow `run-joint-statistics.yml`) reproduces the observed
-statistics **bit-identically** and gives a joint p-value of 0.0100 %,
-against 0.0033% at N = 30,000; the ensemble means agree within
-z = 2.5 and the correlation coefficient to 0.005.
+statistics **bit-identically**, with one exception: the quadrupole-octopole
+alignment differs by 3.0e-14 degrees, which is about 11 units in the last
+place of a float64. That comes from the eigendecomposition in the axis
+construction, whose last bits depend on the BLAS and LAPACK build, so it
+is floating-point noise between two software builds rather than a
+different measurement. Every conclusion is unaffected: the value is in
+the same published 10-to-12 degree regime on both machines, the
+foreground-exclusion argument (11.8 degrees raw against 71.4 degrees with
+the plane excluded) is unchanged, and the alignment is excluded from the
+joint p-value in any case.
+
+The CI run gives a joint p-value that is also at its own resolution floor
+(<= 0.0100 % at N = 10,000, against <= 0.0033 % at N = 30,000); the
+ensemble means agree within z = 2.5 and the correlation coefficient to
+0.005.
 
 ### Why the two-sided Mahalanobis distance is the wrong instrument
 
@@ -471,13 +483,31 @@ foreground-contaminated map. It is now measured and reported, and excluded
 from the calibrated joint p-value with the reason recorded in the script.
 
 The joint ensemble was run at N = 30,000 locally and N = 10,000 on CI. The
-two runs reproduce the observed statistics **bit-identically**, agree on
-the ensemble means within z = 2.5 and on the correlation coefficient to
-0.005, and give joint p-values that are both at their respective
-resolution floors (<= 0.0033 % locally, <= 0.0100 % on CI). The CI artifact is
-`joint-anomaly-statistics-shard-0` from run 50031316360, and the local
+two runs reproduce the observed statistics **bit-identically**, with one
+exception: the quadrupole-octopole alignment differs by 3.0e-14 degrees,
+about 11 units in the last place of a float64, because the axis
+construction ends in an eigendecomposition whose last bits depend on the
+BLAS and LAPACK build. That is floating-point noise between two software
+builds, not a different measurement, and it changes no conclusion.
+
+The ensemble means agree within z = 2.5 and on the correlation
+coefficient to 0.005, and both runs put the joint p-value at their
+respective resolution floors (<= 0.0033 % locally, <= 0.0100 % on CI).
+The CI artifact is `joint-anomaly-statistics-shard-0`, and the local
 result is checked in as
 `research/cmb-anomaly/calibration_results/joint_anomaly_statistics.json`.
+
+It is worth stating plainly what is and is not reproducible here. The
+observed statistics are computed from the same input files on every
+machine, so they agree to floating-point precision and, apart from the
+eigendecomposition, exactly. The ENSEMBLE means are not bitwise
+reproducible across machines, because which realizations get drawn
+depends on the healpy and CAMB builds; they agree within the Monte
+Carlo error implied by the reported standard deviations. Asserting
+bitwise equality of the means would be asserting something untrue, so
+`tests/test_cross_build_reproducibility.py` records the distinction
+instead and pins the software versions and the map hash that make the
+difference attributable.
 
 ### 7.2 The statistical-validity review
 
