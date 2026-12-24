@@ -66,7 +66,7 @@ This is computed independently of the merge tool, and the merge tool reproduces 
 | 10,000 | 40,000 | 44 | 0.1125 % | 0.0168 % |
 | 20,000 | 80,000 | 90 | 0.1137 % | 0.0119 % |
 
-The running value settles by N = 20,000 per shard and then stops moving: the value at the last checkpoint agrees with the mean over the N in [20k, 200k] band to 0.0000 percentage points, well inside twice the final uncertainty. Per-shard final p-values span 0.0028 percentage points against a largest single-shard uncertainty of 0.0063 percentage points, and the shard counts are consistent with a common rate (chi-square = 0.000 on 3 degrees of freedom). PASS.
+The running value settles by N = 20,000 per shard and then stops moving: the value at the last checkpoint agrees with the mean over the N in [20k, 200k] band to 0.0000 percentage points, well inside twice the final uncertainty. Per-shard final p-values span 0.0028 percentage points against a largest single-shard uncertainty of 0.0063 percentage points, and the shard counts are consistent with a common rate (chi-square = 0.125251 on 3 degrees of freedom  (exact from disjoint 250k-shard bins; 95%% critical = 7.815)). PASS.
 
 **Check 5 — the final result and its uncertainty.**
 

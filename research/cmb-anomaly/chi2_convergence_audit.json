@@ -1,0 +1,14 @@
+{
+  "chi2": 0.12525065149504927,
+  "df": 3,
+  "p_pooled_pct": 0.09899990100009899,
+  "expected_per_shard": 247.49975250024747,
+  "shard_counts": [
+    246,
+    252,
+    245,
+    246
+  ],
+  "method": "disjoint_250k_shard_bins",
+  "conclusion": "within_95pc_range"
+}
