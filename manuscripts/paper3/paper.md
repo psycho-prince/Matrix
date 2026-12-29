@@ -1,11 +1,13 @@
 # Memory Economics: Environmental Volatility Selects Between Lamarckian Inheritance and Agile Amnesia
 
+> **Reconciliation note (2026-12-30):** The six-regime table below is aligned to the five-seed joint-evolution values in `paper3.tex`, replacing the conflicting values previously shown here. The 85.6% provenance result and the 90-seed retention audit are separate experiment configurations; neither is a replication of this five-seed phase diagram. Treat all five-seed phase-diagram values as exploratory, not confirmatory, until the configurations and artifacts are fully reconciled.
+
 **Author:** Prince T Philip  
 **Email:** princephilip514@gmail.com  
 **Date:** 10/10/2026  
 
 ## Abstract
-In generational artificial life models, the optimal rate of knowledge inheritance is classically assumed to be bounded by the rate of environmental change. We show that when learning speed and memory capacity are allowed to co-evolve alongside retention rates under metabolic constraints, the evolutionary dynamics of memory become highly non-monotonic. We map the trade-off surface of retention ($f$), learning rate ($lr$), and capacity ($c$) across a spectrum of environmental shift frequencies. Extremely rapid environmental fluctuation (shifts every 2 generations) produces a "boomerang" strategy favoring larger brain capacity, minimal learning, and high retention ($>90\%$), as retaining old skills is metabolically cheaper than relearning them. Intermediate volatility flips the population into "agile amnesia," characterized by low retention ($\sim 19\%$), elevated learning rates, and smaller capacities. Long-term environmental stability favors "Lamarckian rentiers" exhibiting high retention and minimal learning. Furthermore, tracking information provenance reveals that in the agile amnesia regime, up to 85% of active memory consists of newly acquired data, relegating inherited knowledge to a short-lived bootstrap buffer. These findings reframe biological and artificial inheritance not as static physiological traits, but as fluid economic equilibria governed by environmental cadence and the metabolic costs of neuroplasticity.
+In this stylized generational artificial-life simulation, we examine how retention, learning rate and memory capacity interact under environmental volatility and modeled metabolic costs. The exploratory five-seed joint-evolution phase diagram is non-monotonic: the shift-every-two-generations condition has high variance in retention ($0.554 \pm 0.344$), while the shift-every-five-generations condition has lower retention ($0.212 \pm 0.073$) and higher learning rates ($0.054 \pm 0.004$). A separate provenance experiment reports 85.6% newly acquired information in the active memory under its own configuration; it is not the same experiment as the five-seed phase diagram. These results are conditional on the simulation design and do not establish universal biological or AI inheritance principles.
 
 ---
 
@@ -47,22 +49,22 @@ When brain capacity ($c$) was allowed to co-evolve alongside $f$ and $lr$ under 
 By tracking the exact bits of information utilized by agents at the end of their lifetime, we quantified the actual utilization of parental memory. In populations that evolved the "agile amnesia" trait cluster, 85.6% of the final skill level consisted of information actively learned during the agent's lifetime. Inherited information (14.4%) served merely as a short-lived bootstrap buffer to survive early-life tasks before being overwritten by new learning.
 
 ### 3.4 Joint Evolution Phase Diagram
-The most significant finding emerged from sweeping the joint evolution across various periodic environmental shift frequencies (Table 1).
+The exploratory joint-evolution sweep across periodic environmental shift frequencies (five seeds per regime) is summarized in Table 1. Values are mean ± standard deviation and should not be interpreted as confirmatory estimates.
 
 **Table 1: Final Trait Values vs. Environmental Shift Frequency**
 
 | Environment | Shift Freq | Retention ($f$) | Learn Rate | Capacity |
 | :--- | :--- | :--- | :--- | :--- |
-| Hyper-Volatile | 2 gens | 0.9070 | 0.0132 | 1.3705 |
-| Highly Volatile | 5 gens | 0.1961 | 0.0525 | 0.7007 |
-| Chaotic | Fib/Pi | 0.8249 | 0.0205 | 0.6728 |
-| Moderately Volatile| 20 gens | 0.7177 | 0.0131 | 0.7730 |
-| Stable | 50 gens | 0.7458 | 0.0156 | 0.7360 |
-| Hyper-Stable | 200 gens | 0.8010 | 0.0127 | 0.6754 |
+| Hyper-Volatile | 2 gens | 0.554 ± 0.344 | 0.035 ± 0.018 | 1.041 ± 0.251 |
+| Highly Volatile | 5 gens | 0.212 ± 0.073 | 0.054 ± 0.004 | 0.739 ± 0.056 |
+| Chaotic | Fib/Pi | 0.880 ± 0.032 | 0.018 ± 0.001 | 0.718 ± 0.076 |
+| Moderately Volatile | 20 gens | 0.797 ± 0.046 | 0.017 ± 0.002 | 0.697 ± 0.053 |
+| Stable | 50 gens | 0.835 ± 0.040 | 0.019 ± 0.005 | 0.707 ± 0.055 |
+| Hyper-Stable | 200 gens | 0.852 ± 0.037 | 0.015 ± 0.003 | 0.658 ± 0.067 |
 
 The evolutionary response is distinctly non-monotonic. 
-* **The "Boomerang" Strategy:** At extreme volatility (shifts every 2 generations), the population evolves larger capacities ($c \approx 1.37$), minimal learning, and near-perfect retention. It is metabolically cheaper to build a brain large enough to store *both* skills than it is to repeatedly relearn them.
-* **Agile Amnesia:** At intermediate volatility (shifts every 5 generations), the boomerang strategy is too expensive to maintain. The population crashes into low retention and high learning rates, actively wiping memory to acquire the current skill.
+* **The "Boomerang" Strategy:** At extreme volatility (shifts every 2 generations), the five-seed run reports high variance in retention ($0.554 \pm 0.344$) and capacity ($1.041 \pm 0.251$); this is exploratory evidence, not a stable or near-perfect-retention estimate. It is metabolically cheaper to build a brain large enough to store *both* skills than it is to repeatedly relearn them.
+* **Agile Amnesia:** At intermediate volatility (shifts every 5 generations), the five-seed run reports lower retention ($0.212 \pm 0.073$) and higher learning rates ($0.054 \pm 0.004$).
 * **Lamarckian Rentiers:** During long stable periods ($\ge 20$ generations), populations converge on high retention and low learning rates, paying the learning cost only once per shift and surviving off inherited knowledge for the duration of the stable era.
 * **Chaotic Hedging:** Interestingly, chaotic environments push the population closer to the stable/rentier regime ($f \approx 0.82$), favoring robust retention to survive unpredictable shocks over the fragile agility of the 5-generation amnesia strategy.
 
