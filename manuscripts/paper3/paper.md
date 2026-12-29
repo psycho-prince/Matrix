@@ -1,5 +1,7 @@
 # Memory Economics: Environmental Volatility Selects Between Lamarckian Inheritance and Agile Amnesia
 
+> **Reconciliation note (2026-12-30):** The six-regime table below is aligned to the five-seed joint-evolution values in `paper3.tex`, replacing the conflicting values previously shown here. The 85.6% provenance result and the 90-seed retention audit are separate experiment configurations; neither is a replication of this five-seed phase diagram. Treat all five-seed phase-diagram values as exploratory, not confirmatory, until the configurations and artifacts are fully reconciled.
+
 **Author:** Prince T Philip  
 **Email:** princephilip514@gmail.com  
 **Date:** 10/10/2026  
@@ -47,18 +49,18 @@ When brain capacity ($c$) was allowed to co-evolve alongside $f$ and $lr$ under 
 By tracking the exact bits of information utilized by agents at the end of their lifetime, we quantified the actual utilization of parental memory. In populations that evolved the "agile amnesia" trait cluster, 85.6% of the final skill level consisted of information actively learned during the agent's lifetime. Inherited information (14.4%) served merely as a short-lived bootstrap buffer to survive early-life tasks before being overwritten by new learning.
 
 ### 3.4 Joint Evolution Phase Diagram
-The most significant finding emerged from sweeping the joint evolution across various periodic environmental shift frequencies (Table 1).
+The exploratory joint-evolution sweep across periodic environmental shift frequencies (five seeds per regime) is summarized in Table 1. Values are mean ± standard deviation and should not be interpreted as confirmatory estimates.
 
 **Table 1: Final Trait Values vs. Environmental Shift Frequency**
 
 | Environment | Shift Freq | Retention ($f$) | Learn Rate | Capacity |
 | :--- | :--- | :--- | :--- | :--- |
-| Hyper-Volatile | 2 gens | 0.9070 | 0.0132 | 1.3705 |
-| Highly Volatile | 5 gens | 0.1961 | 0.0525 | 0.7007 |
-| Chaotic | Fib/Pi | 0.8249 | 0.0205 | 0.6728 |
-| Moderately Volatile| 20 gens | 0.7177 | 0.0131 | 0.7730 |
-| Stable | 50 gens | 0.7458 | 0.0156 | 0.7360 |
-| Hyper-Stable | 200 gens | 0.8010 | 0.0127 | 0.6754 |
+| Hyper-Volatile | 2 gens | 0.554 ± 0.344 | 0.035 ± 0.018 | 1.041 ± 0.251 |
+| Highly Volatile | 5 gens | 0.212 ± 0.073 | 0.054 ± 0.004 | 0.739 ± 0.056 |
+| Chaotic | Fib/Pi | 0.880 ± 0.032 | 0.018 ± 0.001 | 0.718 ± 0.076 |
+| Moderately Volatile | 20 gens | 0.797 ± 0.046 | 0.017 ± 0.002 | 0.697 ± 0.053 |
+| Stable | 50 gens | 0.835 ± 0.040 | 0.019 ± 0.005 | 0.707 ± 0.055 |
+| Hyper-Stable | 200 gens | 0.852 ± 0.037 | 0.015 ± 0.003 | 0.658 ± 0.067 |
 
 The evolutionary response is distinctly non-monotonic. 
 * **The "Boomerang" Strategy:** At extreme volatility (shifts every 2 generations), the population evolves larger capacities ($c \approx 1.37$), minimal learning, and near-perfect retention. It is metabolically cheaper to build a brain large enough to store *both* skills than it is to repeatedly relearn them.
