@@ -63,8 +63,8 @@ The exploratory joint-evolution sweep across periodic environmental shift freque
 | Hyper-Stable | 200 gens | 0.852 ± 0.037 | 0.015 ± 0.003 | 0.658 ± 0.067 |
 
 The evolutionary response is distinctly non-monotonic. 
-* **The "Boomerang" Strategy:** At extreme volatility (shifts every 2 generations), the population evolves larger capacities ($c \approx 1.37$), minimal learning, and near-perfect retention. It is metabolically cheaper to build a brain large enough to store *both* skills than it is to repeatedly relearn them.
-* **Agile Amnesia:** At intermediate volatility (shifts every 5 generations), the boomerang strategy is too expensive to maintain. The population crashes into low retention and high learning rates, actively wiping memory to acquire the current skill.
+* **The "Boomerang" Strategy:** At extreme volatility (shifts every 2 generations), the five-seed run reports high variance in retention ($0.554 \pm 0.344$) and capacity ($1.041 \pm 0.251$); this is exploratory evidence, not a stable or near-perfect-retention estimate. It is metabolically cheaper to build a brain large enough to store *both* skills than it is to repeatedly relearn them.
+* **Agile Amnesia:** At intermediate volatility (shifts every 5 generations), the five-seed run reports lower retention ($0.212 \pm 0.073$) and higher learning rates ($0.054 \pm 0.004$).
 * **Lamarckian Rentiers:** During long stable periods ($\ge 20$ generations), populations converge on high retention and low learning rates, paying the learning cost only once per shift and surviving off inherited knowledge for the duration of the stable era.
 * **Chaotic Hedging:** Interestingly, chaotic environments push the population closer to the stable/rentier regime ($f \approx 0.82$), favoring robust retention to survive unpredictable shocks over the fragile agility of the 5-generation amnesia strategy.
 
