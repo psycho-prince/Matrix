@@ -1,0 +1,4 @@
+wmap_band_imap_r9_9yr_V_v5.fits 25174080 bytes
+wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits 100670400 bytes
+wmap_band_imap_r9_9yr_V_v5.fits.gz 22736631 bytes
+wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits.gz 168715 bytes

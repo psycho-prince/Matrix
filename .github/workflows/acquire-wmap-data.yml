@@ -1,0 +1,67 @@
+name: Acquire WMAP observational data
+
+on:
+  push:
+    branches:
+      - research/cmb-observational-evidence-01
+    paths:
+      - .github/workflows/acquire-wmap-data.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acquire-wmap-data
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/cmb-observational-evidence-01
+
+      - name: Download official NASA LAMBDA FITS products
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data/cmb/wmap_dr5
+          curl --fail --location --retry 5 --retry-all-errors \
+            'https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/raw/wmap_band_imap_r9_9yr_V_v5.fits' \
+            --output data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits
+          curl --fail --location --retry 5 --retry-all-errors \
+            'https://lambda.gsfc.nasa.gov/data/map/dr5/ancillary/masks/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits' \
+            --output data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits
+
+      - name: Validate files and create compressed archive copies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits
+          test -s data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits
+          gzip -9 -k data/cmb/wmap_dr5/wmap_band_imap_r9_9yr_V_v5.fits
+          gzip -9 -k data/cmb/wmap_dr5/wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits
+          (
+            cd data/cmb/wmap_dr5
+            sha256sum *.fits *.fits.gz > SHA256SUMS
+            stat -c '%n %s bytes' *.fits *.fits.gz > FILE_SIZES.txt
+          )
+          cat data/cmb/wmap_dr5/FILE_SIZES.txt
+          cat data/cmb/wmap_dr5/SHA256SUMS
+
+      - name: Commit acquired data to research branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/cmb/wmap_dr5
+          if git diff --cached --quiet; then
+            echo 'No data changes to commit.'
+            exit 0
+          fi
+          git commit -m 'Add WMAP nine-year V map and KQ75y9 mask'
+          git push origin HEAD:research/cmb-observational-evidence-01
