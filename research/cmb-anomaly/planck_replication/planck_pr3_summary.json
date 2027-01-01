@@ -1,0 +1,69 @@
+{
+  "protocol": {
+    "nside": 128,
+    "lmax": 100,
+    "internal_lmax": 383,
+    "mask_threshold": 0.8,
+    "mask_file": "wmap_temperature_kq75_analysis_mask_r10_9yr_v5.fits (KQ75y9)",
+    "f_sky": 0.6722462972005209,
+    "estimator": "scalar mask-corrected xi integral over mu in [-1, 0.5]",
+    "map_degradation": "ud_grade power=0 from nside=2048 (NESTED->RING), K_CMB->uK, mono+dipole fit on retained pixels",
+    "p_value_convention": "(1 + count) / (N + 1)"
+  },
+  "maps": [
+    {
+      "dataset": "WMAP V 9yr",
+      "s12_uK4": 1281.7739680377813,
+      "low_l_variance_uK2": 3608.342871470793,
+      "hemi_asymmetry": -0.04653975814697895,
+      "qo_alignment_deg": 18.6658401687763,
+      "benchmark_s12_uK4": 1281.774266,
+      "benchmark_rel_diff": 2.33e-07,
+      "ensemble_p_percent": 0.099,
+      "ensemble_N": 1000000
+    },
+    {
+      "dataset": "Planck PR3 SMICA-nosz (COM_CMB_IQU-smica-nosz_2048_R3.00_full)",
+      "source": "zenodo record 16283859 (IRSA mirror copy)",
+      "md5": "c11f731d8389c37ed5dcb8d9a257a000",
+      "sha256": "8dca51299f2b0e53187810db6edead9c369757b519a66fe7c41288fa45b4cd98",
+      "s12_uK4": 1354.3824539425698,
+      "low_l_variance_uK2": 3721.2398990844945,
+      "hemi_asymmetry": -0.04451624161325729,
+      "qo_alignment_deg": 35.301554843521814,
+      "ensemble_p_percent": 0.10998900109989002,
+      "ensemble_p_sigma_percent": 0.033144688804135916,
+      "ensemble_N": 10000,
+      "ensemble_count": 10,
+      "ensemble_seed": 20261213
+    }
+  ],
+  "s12_decomposition_same_code": {
+    "wmap_v_kq75": {
+      "full": 1281.77,
+      "diag_pct": 1232.8,
+      "cross_pct": -1132.8,
+      "cross_over_diag": -0.9189
+    },
+    "planck_smica_kq75": {
+      "full": 1354.38,
+      "diag_pct": 1185.1,
+      "cross_pct": -1085.1,
+      "cross_over_diag": -0.9156
+    },
+    "interpretation": "identical cancellation character in both datasets"
+  },
+  "key_result": {
+    "planck_p_percent": 0.10998900109989002,
+    "planck_p_sigma_percent": 0.033144688804135916,
+    "wmap_p_percent": 0.099,
+    "consistent_within": "1.2 sigma",
+    "statement": "the S_1/2 deficit survives in Planck PR3 SMICA with the same mask and estimator: p = 0.110% +/- 0.033% (N=10,000), statistically consistent with the WMAP calibration p = 0.0990% +/- 0.0031% (N=1,000,000)"
+  },
+  "caveats": [
+    "SMICA-nosz variant (no zero-point correction); the sz-free SMICA may shift low-ell slightly",
+    "single component-separation method; NILC/SEVEM pending (not reachable from this environment)",
+    "U74 mask rows pending; KQ75y9 used (locally available, shared with the WMAP benchmark)",
+    "N=10,000 local ensemble; the 1e6 CI ensemble convention applies to the WMAP calibration"
+  ]
+}

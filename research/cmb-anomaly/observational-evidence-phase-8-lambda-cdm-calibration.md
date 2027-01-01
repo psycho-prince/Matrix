@@ -579,3 +579,41 @@ were checked for, and three real defects were found.
 `tests/test_qo_axis.py` and `tests/test_joint_statistics.py` pin the
 science itself, including the negative test that a direct negative index
 into the alm array would read the wrong coefficient.
+
+
+## 3.4 Independent Planck replication (PR3 SMICA)
+
+The S_1/2 analysis was repeated on Planck PR3 data: map COM_CMB_IQU-smica-nosz_2048_R3.00_full.fits
+(Zenodo record 16283859, IRSA mirror copy), MD5 c11f731d8389c37ed5dcb8d9a257a000,
+SHA-256 8dca51299f2b0e53187810db6edead9c369757b519a66fe7c41288fa45b4cd98 (matches the
+independent IRSA-acquisition manifest published in lrspeiser/Invariant).
+
+Pre-processing follows the same prescription as the WMAP benchmark: NESTED->RING reorder,
+K_CMB->uK conversion, ud_grade (power=0) to nside=128, application of the KQ75y9 analysis
+mask degraded with the same rule (threshold 0.8, f_sky = 0.6722462972005209), and a
+monopole+dipole fit on retained pixels. The estimator, lmax, and internal_lmax are unchanged.
+
+Results (KQ75y9 mask, both datasets):
+
+| quantity | WMAP V 9yr | Planck PR3 SMICA-nosz |
+|---|---|---|
+| S_1/2 (uK^4) | 1281.77 | 1354.38 |
+| low-l variance (uK^2) | 3608.34 | 3721.24 |
+| hemispherical asymmetry | -0.0465 | -0.0445 |
+| QO alignment (deg) | 18.67 | 35.30 |
+| calibrated p (S_1/2) | 0.0990 % +/- 0.0031 % (N=1e6) | 0.1100 % +/- 0.0331 % (N=10,000) |
+
+The same-code S_1/2 decomposition shows the same cancellation character in both datasets:
+the diagonal contribution is +1232.8% (WMAP) / +1185.1% (Planck) of the total, cancelled by
+an off-diagonal contribution of -1132.8% / -1085.1%; the cross/diagonal ratios agree to
+0.4% (-0.9189 vs -0.9156).
+
+The Planck map's S_1/2 deficit is independently calibrated against a Lambda-CDM ensemble
+generated with the identical protocol (same mask, same estimator, CAMB planck2015 spectrum,
+seed 20261213): p = 0.1100 % +/- 0.0331 % (N = 10,000, count = 10). This is statistically
+consistent with the WMAP calibration (z = 0.32 between the two p-values).
+
+Caveats: the SMICA-nosz variant (no zero-point correction) was the reachable PR3 product;
+NILC/SEVEM cross-checks and the U74 mask rows remain open because IRSA/LAMBDA are not
+reachable from this environment. The p-value statement is a calibration of a pre-specified
+statistic on one map, not a significance claim about the Universe.
