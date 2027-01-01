@@ -67,7 +67,13 @@ def s12_quadratic_matrix(lmax: int, order: int = 1024) -> np.ndarray:
     basis = ss.legendre_basis(mu, lmax)
     coeff = (2.0 * np.arange(lmax + 1) + 1.0) / (4.0 * np.pi)
     A = basis[:, 2:] * coeff[2:]
-    return 0.75 * (A.T @ (weights[:, None] * A))
+    W = 0.75 * (A.T @ (weights[:, None] * A))
+    # The product is mathematically symmetric, but BLAS sums W[i, j] and
+    # W[j, i] in different orders, so bit-level asymmetry can appear and the
+    # exactness test (rtol=1e-12, atol=0) fails on some BLAS builds. The
+    # antisymmetric noise is at the 1e-16 level; averaging it away makes the
+    # symmetry hold by construction on every platform.
+    return 0.5 * (W + W.T)
 
 
 def corrected_cl(temp_masked_uK: np.ndarray, mask: np.ndarray,
