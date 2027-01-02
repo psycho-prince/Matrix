@@ -32,6 +32,7 @@ GUARDED_FIELDS = (
     "tt_spectrum_validation",
     "estimator",
     "s12_definition",
+    "observed_s12_uK4",
 )
 
 

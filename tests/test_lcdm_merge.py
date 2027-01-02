@@ -37,6 +37,7 @@ MUTATIONS = {
     "tt_spectrum_validation": {"acoustic_peak_l": 2, "implied_rms_uK": 1.0},
     "estimator": "other estimator",
     "s12_definition": "other definition",
+    "observed_s12_uK4": 9999.0,
 }
 
 
